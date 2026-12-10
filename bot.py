@@ -60,6 +60,9 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
               "Discord members get pinged when a raid alarm goes off, which alarms ping, a cooldown, "
               "on/off, a test ping button, and up to 3 cameras whose snapshots are posted with the ping "
               "(cameras only work while you're offline)."),
+    "status": ("/status [remove]", "Discord slash command. Posts and pins a live status message (players, "
+               "day/night, wipe, who's online and where, recent events) that updates itself every minute. "
+               "Run it again to move it to the bottom; /status remove deletes it."),
 }
 HELP_ALIASES = {"online": "team", "switch": "sw", "storage": "sm"}
 
@@ -92,6 +95,7 @@ class Bot:
         self._camera_view_count = 0
         self._camera_last_view = None
         self.next_timer_id = 1
+        self._status_msg = None                     # cached discord.Message for the live status panel
         self.reset_state()
 
     # ------------------------------------------------------------------ timers
@@ -441,6 +445,63 @@ class Bot:
                                 allowed_mentions=quiet, mention_author=False)
             except Exception as e:
                 log.warning("couldn't post alarm snapshot: %s", e)
+
+    # ------------------------------------------------------------------ live status message (/status)
+    async def _status_data(self):
+        info = t = None
+        if self.client and self.client.connected.is_set():
+            try:
+                info = await self.client.get_info()
+                t = await self.client.get_time()
+                self.record_time(t)
+                self.info = info
+            except Exception as e:
+                log.debug("status fetch failed: %s", e)
+        return info, t
+
+    async def _status_message(self):
+        """The saved status message, or None if there isn't one (or it was deleted)."""
+        sm = self.cfg.get("status_message") or {}
+        if not sm.get("message_id") or not self.discord:
+            return None
+        if self._status_msg is not None and self._status_msg.id == int(sm["message_id"]):
+            return self._status_msg
+        import discord
+        try:
+            ch = self.discord.get_channel(int(sm["channel_id"])) or await self.discord.fetch_channel(int(sm["channel_id"]))
+            self._status_msg = await ch.fetch_message(int(sm["message_id"]))
+            return self._status_msg
+        except discord.NotFound:
+            log.info("Status message was deleted - use /status to post a new one")
+            self.cfg["status_message"] = {}
+            save_config(self.cfg)
+        except Exception as e:
+            log.warning("couldn't load status message: %s", e)
+        return None
+
+    async def update_status(self) -> None:
+        msg = await self._status_message()
+        if msg is None:
+            return
+        from discord_ui import status_embed
+        import discord
+        info, t = await self._status_data()
+        try:
+            await msg.edit(content=None, embed=status_embed(self, info, t))
+        except discord.NotFound:
+            self.cfg["status_message"] = {}
+            self._status_msg = None
+            save_config(self.cfg)
+        except Exception as e:
+            log.warning("status update failed: %s", e)
+
+    async def status_loop(self) -> None:
+        while True:
+            await asyncio.sleep(60)
+            try:
+                await self.update_status()
+            except Exception:
+                log.exception("status loop")
 
     async def notify(self, key: str, text: str) -> None:
         log.info("EVENT %s", text)
@@ -959,6 +1020,39 @@ class Bot:
                                style: str | None = None):
             await send_camera(interaction, camera_id.strip(), style or "accurate")
 
+        @tree.command(name="status", description="Post a live status message that updates itself every minute")
+        @discord.app_commands.describe(action="post (default) a new pinned status message, or remove it")
+        @discord.app_commands.choices(action=[discord.app_commands.Choice(name="post", value="post"),
+                                              discord.app_commands.Choice(name="remove", value="remove")])
+        async def slash_status(interaction: discord.Interaction, action: str | None = None):
+            from discord_ui import status_embed
+            old = await self._status_message()
+            if old is not None:
+                try:
+                    await old.delete()
+                except Exception:
+                    pass
+            self._status_msg = None
+            self.cfg["status_message"] = {}
+            if action == "remove":
+                save_config(self.cfg)
+                await interaction.response.send_message("Status message removed.", ephemeral=True)
+                return
+            await interaction.response.defer(ephemeral=True, thinking=True)
+            info, t = await self._status_data()
+            msg = await interaction.channel.send(embed=status_embed(self, info, t))
+            self._status_msg = msg
+            self.cfg["status_message"] = {"channel_id": str(msg.channel.id), "message_id": str(msg.id)}
+            save_config(self.cfg)
+            try:
+                await msg.pin(reason="KoodBot live status")
+                note = "Posted and pinned."
+            except discord.Forbidden:
+                note = "Posted, but I couldn't pin it - give the bot **Manage Messages** (or pin it yourself)."
+            except Exception as e:
+                note = f"Posted, but pinning failed: {e}"
+            await interaction.followup.send(f"{note} It updates every minute.", ephemeral=True)
+
         @client.event
         async def on_ready():
             self.discord_channel = client.get_channel(int(dc["channel_id"]))
@@ -977,6 +1071,8 @@ class Bot:
                 tree.copy_global_to(guild=guild)   # guild sync shows up instantly
                 await tree.sync(guild=guild)
                 log.info("Slash commands synced to %s", guild.name)
+            if not getattr(self, "_status_task", None):
+                self._status_task = asyncio.create_task(self.status_loop())
 
         @client.event
         async def on_message(message):

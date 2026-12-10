@@ -27,6 +27,8 @@ DEFAULTS: dict[str, Any] = {
     "cloudflare": {"account_id": "", "api_token": "", "model": "@cf/black-forest-labs/flux-2-klein-4b"},
     # teammate logins/deaths and raid alarms (map events were removed from Rust+ by Facepunch in Aug 2026)
     "notify": {"team_online": True, "team_death": True, "alarms": True},
+    # live status message posted with /status (edited every minute): {"channel_id", "message_id"}
+    "status_message": {},
 }
 
 

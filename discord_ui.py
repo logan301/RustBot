@@ -157,3 +157,44 @@ class AddCameraModal(discord.ui.Modal, title="Add a camera"):
                 chosen.append(cid)
         save_config(self.bot.cfg)
         await interaction.response.edit_message(embed=alarm_embed(self.bot), view=AlarmPanel(self.bot))
+
+
+def status_embed(bot: "Bot", info=None, t=None) -> discord.Embed:
+    """Live status panel: server, pop, clock, team, recent events. info/t = fresh AppInfo/AppTime or None."""
+    import time as _time
+    import helpers as H
+    now = int(_time.time())
+    connected = bool(bot.client and bot.client.connected.is_set() and info)
+    name = info.name if info else (bot.server or {}).get("name", "No server")
+    e = discord.Embed(title=f"📊 {name}"[:256], color=0x3BA55D if connected else 0x555555)
+    if not connected:
+        e.description = "🔴 **Not connected** to the server right now."
+    else:
+        q = f" (+{info.queuedPlayers} queued)" if info.queuedPlayers else ""
+        e.add_field(name="👥 Players", value=f"**{info.players}/{info.maxPlayers}**{q}", inline=True)
+        if t is not None:
+            day = t.sunrise <= t.time < t.sunset
+            secs, measured = bot.time_left(t)
+            left = H.fmt_duration(secs) if secs >= 60 else f"{int(secs)}s"
+            e.add_field(name="☀️ Day" if day else "🌙 Night",
+                        value=f"**{H.fmt_game_time(t.time)}**\n{'night' if day else 'day'} in "
+                              f"{'~' if not measured else ''}{left}", inline=True)
+        e.add_field(name="🧹 Wiped", value=f"<t:{int(info.wipeTime)}:R>", inline=True)
+    team = list((bot.team or {}).values())
+    if team:
+        team.sort(key=lambda m: (not m.isOnline, m.name.lower()))
+        rows = []
+        for m in team:
+            icon = "💀" if m.isOnline and not m.isAlive else ("🟢" if m.isOnline else "⚫")
+            lead = " 👑" if m.steamId == bot.leader_id else ""
+            spot = f" · {H.grid(m.x, m.y, bot.map_size)}" if m.isOnline else ""
+            rows.append(f"{icon} {m.name or '(no name)'}{lead}{spot}")
+        online = sum(m.isOnline for m in team)
+        text = "\n".join(rows)
+        e.add_field(name=f"Team ({online}/{len(team)} online)",
+                    value=text if len(text) <= 1024 else text[:1000] + "\n…", inline=False)
+    events = list(bot.events)[:4]
+    if events:
+        e.add_field(name="Recent", value="\n".join(events)[:1024], inline=False)
+    e.add_field(name="\u200b", value=f"-# Updated <t:{now}:R> · updates every minute", inline=False)
+    return e

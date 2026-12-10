@@ -11,6 +11,7 @@ smart switch control, raid alarm pings, timers and camera snapshots.
 
 - **Team chat commands** (`!pop`, `!time`, `!team`, `!afk`, `!timer 10m furnace`...)
 - **Smart devices**: toggle switches, list alarms, read storage monitors and TC upkeep
+- **Live status message** pinned in Discord: pop, day/night, wipe, who's online and recent events, updated every minute
 - **Raid alarm pings** in Discord, with a `/alarm` panel to choose who gets pinged and up to 3 cameras
   to snapshot when the alarm goes off
 - **Team alerts**: teammate logins, logouts and deaths
@@ -88,6 +89,7 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 | `timer <time> [label]` / `timers` | Countdown timers announced in chat, e.g. `!timer 1h30m raid` |
 | `map` | Server map image (Discord only) |
 | `/alarm` | Discord panel: who gets pinged when a raid alarm goes off, and which cameras (max 3) to snapshot |
+| `/status` | Posts a pinned status message (pop, day/night, wipe, team online, recent events) that updates every minute. `/status remove` deletes it |
 | `/camera <id> [style]` | Camera snapshot (see below) |
 
 ## What Rust+ no longer allows
