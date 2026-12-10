@@ -21,6 +21,3 @@ references/*
 # --- build output ---
 launcher/*.exe
 Start Rust Bot.exe
-basebuilder/bases/*.html
-basebuilder/out/
-basebuilder/drafts/
