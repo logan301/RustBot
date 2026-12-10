@@ -26,7 +26,6 @@ MONUMENTS = {
     "water_treatment_plant_display_name": "Water Treatment Plant", "military_base_display_name": "Military Base",
     "ziggurat": "Jungle Ziggurat",
 }
-OIL_RIGS = {"large_oil_rig", "oil_rig_small"}
 IGNORED_MONUMENTS = {"train_tunnel_display_name", "train_tunnel_link_display_name", "DungeonBase"}
 
 
@@ -68,9 +67,6 @@ def where(x: float, y: float, map_size: int, monuments) -> str:
     m = nearest_monument(x, y, monuments)
     return f"{g} ({m[1]})" if m else g
 
-
-def near_edge(x: float, y: float, map_size: int, margin: float = 300) -> bool:
-    return x < margin or y < margin or x > map_size - margin or y > map_size - margin
 
 
 def fmt_duration(seconds: float) -> str:
@@ -139,10 +135,3 @@ _ITEMS.setdefault(-932201673, "Scrap")
 
 def item_name(item_id: int) -> str:
     return _ITEMS.get(int(item_id), f"item#{item_id}")
-
-
-def find_item_ids(query: str) -> set[int]:
-    q = query.strip().lower()
-    if q.lstrip("-").isdigit():
-        return {int(q)}
-    return {i for i, n in _ITEMS.items() if q in n.lower()}

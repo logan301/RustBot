@@ -25,10 +25,8 @@ DEFAULTS: dict[str, Any] = {
     "gemini": {"api_key": "", "model": "auto"},
     # /camera style:ai via Cloudflare Workers AI (free 10k neurons/day ~ 80 pictures); used when filled in
     "cloudflare": {"account_id": "", "api_token": "", "model": "@cf/black-forest-labs/flux-2-klein-4b"},
-    "notify": {
-        "cargo": True, "heli": True, "chinook": True, "crate": True, "oil_rig": True,
-        "vendors": True, "team_online": True, "team_death": True, "alarms": True,
-    },
+    # teammate logins/deaths and raid alarms (map events were removed from Rust+ by Facepunch in Aug 2026)
+    "notify": {"team_online": True, "team_death": True, "alarms": True},
 }
 
 

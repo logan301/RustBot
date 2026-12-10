@@ -21,9 +21,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logging.getLogger("firebase_messaging").setLevel(logging.WARNING)
 log = logging.getLogger("bot")
 
-M = pb.AppMarkerType
 ENTITY_TYPES = {1: "switch", 2: "alarm", 3: "storage"}
-CRATE_UNLOCK_SECONDS = 15 * 60
 
 # command -> (usage, description). Usage omits the prefix.
 COMMAND_HELP: dict[str, tuple[str, str]] = {
@@ -33,11 +31,7 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
     "wipe": ("wipe", "Shows how long ago the server last wiped."),
     "team": ("team", "Lists teammates with online/offline, dead/alive status, grid position and who is leader. Alias: online."),
     "afk": ("afk", "Lists online teammates who haven't moved for 5+ minutes, and for how long."),
-    "events": ("events", "Shows the 5 most recent events (cargo, heli, crates, deaths, alarms...)."),
-    "cargo": ("cargo", "Shows where Cargo Ship is, or when it was last seen."),
-    "heli": ("heli", "Shows where the Patrol Helicopter is, or when it was last seen."),
-    "chinook": ("chinook", "Shows where the Chinook (CH47) is, or when it was last seen. Alias: ch47."),
-    "crate": ("crate", "Lists locked crates on the map and roughly how long until each unlocks."),
+    "events": ("events", "Shows the 5 most recent events (teammate logins/deaths, raid alarms...)."),
     "sw": ("sw <name> [on|off]", "Turns a paired smart switch on or off. Leave out on/off to toggle it. "
            "The name can be partial, e.g. `sw turr on`. Alias: switch."),
     "switches": ("switches", "Lists paired smart switches with their id and ON/OFF state."),
@@ -46,8 +40,6 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
     "entities": ("entities", "Lists every paired device (switches, alarms, storage monitors) with its id."),
     "sm": ("sm <name>", "Shows what's inside a storage monitor's box, plus upkeep time if it's on a TC. Alias: storage."),
     "upkeep": ("upkeep", "Shows how long upkeep lasts on every TC that has a storage monitor."),
-    "vend": ("vend <item name or id>", "Searches every vending machine on the map for an item and shows grid, price and "
-             "stock. Item names need items.json; item ids always work. Alias: shop."),
     "leader": ("leader", "Makes the person who typed it team leader. Team chat only, and the bot's account must be leader."),
     "rename": ("rename <id> <new name>", "Renames a paired device. Get the id from `entities`. Example: `rename 55 turrets`."),
     "servers": ("servers", "Lists every server the bot is paired with, marking the active one."),
@@ -68,7 +60,7 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
               "Discord members get pinged when a raid alarm goes off, which alarms ping, a cooldown, "
               "on/off, and a test ping button."),
 }
-HELP_ALIASES = {"online": "team", "ch47": "chinook", "switch": "sw", "storage": "sm", "shop": "vend"}
+HELP_ALIASES = {"online": "team", "switch": "sw", "storage": "sm"}
 
 
 def help_text(command: str | None, prefix: str) -> list[str]:
@@ -131,13 +123,10 @@ class Bot:
         self.map_size = 4000
         self.monuments: list = []
         self.info = None
-        self.markers: dict[int, pb.AppMarker] | None = None   # None = not seeded yet
         self.team: dict[int, pb.AppTeamInfo.Member] | None = None
         self.leader_id = 0
         self.last_moved: dict[int, tuple[float, float, float]] = {}  # steamId -> (x, y, t)
         self.events: deque[str] = deque(maxlen=20)
-        self.last_seen: dict[str, float] = {}       # "cargo"/"heli"/"chinook" -> last spawn time
-        self.crates: dict[int, float] = {}          # crate marker id -> spawn time
         self.entity_state: dict[int, pb.AppEntityPayload] = {}
         # Rust's clock doesn't run at a constant speed (it changes through the day and night is much
         # faster), so learn the speed for each in-game hour: hour -> in-game hours per real second.
@@ -558,76 +547,18 @@ class Bot:
         except RustPlusError as e:
             log.warning("Entity %s unavailable: %s", eid, e)
 
-    # ------------------------------------------------------------------ polling (map events)
+    # ------------------------------------------------------------------ polling (team + clock)
+    # Map markers (cargo, heli, Chinook, crates, vending) are no longer sent by Rust+ (Facepunch removed
+    # them on 6 Aug 2026; crates/explosions in 2023), so the bot doesn't poll them.
     async def poll_loop(self) -> None:
         while True:
             try:
-                markers = await self.client.get_markers()
-                await self.process_markers(list(markers.markers))
                 await self.update_team(await self.client.get_team_info())
-                await self.check_crates()
                 self.record_time(await self.client.get_time())
             except RustPlusError as e:
                 log.warning("poll failed: %s", e)
             await asyncio.sleep(self.cfg["poll_seconds"])
 
-    async def process_markers(self, markers: list) -> None:
-        new = {m.id: m for m in markers if m.type != M.Player}
-        old = self.markers
-        self.markers = new
-        if old is None:  # first snapshot: seed silently
-            for m in new.values():
-                if m.type == M.Crate:
-                    self.crates[m.id] = time.time()
-            return
-
-        for mid, m in new.items():
-            if mid in old:
-                continue
-            w = self.where(m.x, m.y)
-            if m.type == M.CargoShip:
-                self.last_seen["cargo"] = time.time()
-                await self.notify("cargo", f"Cargo Ship entered the map at {H.grid(m.x, m.y, self.map_size)}")
-            elif m.type == M.PatrolHelicopter:
-                self.last_seen["heli"] = time.time()
-                await self.notify("heli", f"Patrol Helicopter entered the map at {H.grid(m.x, m.y, self.map_size)}")
-            elif m.type == M.CH47:
-                self.last_seen["chinook"] = time.time()
-                mon = H.nearest_monument(m.x, m.y, self.monuments, 400)
-                if mon and mon[0] in H.OIL_RIGS:
-                    await self.notify("oil_rig", f"Heavy scientists called to {mon[1]}! Crate unlocks in ~15m")
-                else:
-                    await self.notify("chinook", f"Chinook CH47 entered at {w}")
-            elif m.type == M.Crate:
-                self.crates[mid] = time.time()
-                await self.notify("crate", f"Locked crate dropped at {w}")
-            elif m.type == M.Explosion:
-                await self.notify("heli", f"Explosion at {w} (heli/bradley down?)")
-            elif m.type == M.VendingMachine:
-                await self.notify("vendors", f"New vending machine at {w}" + (f": {m.name}" if m.name else ""))
-
-        for mid, m in old.items():
-            if mid in new:
-                continue
-            if m.type == M.CargoShip:
-                await self.notify("cargo", "Cargo Ship left the map")
-            elif m.type == M.PatrolHelicopter:
-                if H.near_edge(m.x, m.y, self.map_size):
-                    await self.notify("heli", "Patrol Helicopter left the map")
-                else:
-                    await self.notify("heli", f"Patrol Helicopter taken down near {self.where(m.x, m.y)}!")
-            elif m.type == M.Crate:
-                self.crates.pop(mid, None)
-                await self.notify("crate", f"Locked crate at {self.where(m.x, m.y)} is gone (looted/despawned)")
-
-    async def check_crates(self) -> None:
-        for mid, t0 in list(self.crates.items()):
-            if time.time() - t0 >= CRATE_UNLOCK_SECONDS and self.markers and mid in self.markers:
-                m = self.markers[mid]
-                self.crates[mid] = float("inf")  # notified
-                await self.notify("crate", f"Locked crate at {self.where(m.x, m.y)} should be unlocked now")
-
-    # ------------------------------------------------------------------ team tracking
     async def update_team(self, team: pb.AppTeamInfo) -> None:
         now = time.time()
         self.leader_id = team.leaderSteamId
@@ -781,24 +712,6 @@ class Bot:
                 return ["AFK: " + ", ".join(afk)] if afk else ["Nobody is AFK."]
             if cmd == "events":
                 return list(self.events)[:5] or ["No events yet."]
-            if cmd in ("cargo", "heli", "chinook", "ch47"):
-                mtype = {"cargo": M.CargoShip, "heli": M.PatrolHelicopter}.get(cmd, M.CH47)
-                key = "chinook" if cmd == "ch47" else cmd
-                active = [m for m in (self.markers or {}).values() if m.type == mtype]
-                if active:
-                    return [f"{cmd.title()} is at {self.where(m.x, m.y)}" for m in active]
-                seen = self.last_seen.get(key)
-                return [f"No {cmd} on the map" + (f" (last seen {H.ago(seen)} ago)" if seen else "")]
-            if cmd == "crate":
-                crates = [m for m in (self.markers or {}).values() if m.type == M.Crate]
-                if not crates:
-                    return ["No locked crates on the map."]
-                out = []
-                for m in crates:
-                    t0 = self.crates.get(m.id)
-                    rem = "" if not t0 or t0 == float("inf") else f", unlocks in ~{H.fmt_duration(CRATE_UNLOCK_SECONDS - (time.time() - t0))}"
-                    out.append(f"Crate at {self.where(m.x, m.y)}{rem}")
-                return out
             if cmd in ("sw", "switch"):
                 if not args:
                     return ["Usage: sw <name> [on|off]"]
@@ -851,22 +764,6 @@ class Bot:
                     if p.hasProtection or p.protectionExpiry:
                         out.append(f"{e['name']}: {H.fmt_duration(p.protectionExpiry - time.time())}")
                 return out or ["No TC storage monitors paired."]
-            if cmd in ("vend", "shop"):
-                if not args:
-                    return ["Usage: vend <item name or id>"]
-                ids = H.find_item_ids(" ".join(args))
-                if not ids:
-                    return ["Unknown item (add items.json for names, or use the item id)."]
-                ms = await c.get_markers()
-                out = []
-                for m in ms.markers:
-                    if m.type != M.VendingMachine:
-                        continue
-                    for o in m.sellOrders:
-                        if o.itemId in ids and o.amountInStock > 0:
-                            out.append(f"{H.grid(m.x, m.y, self.map_size)}: {o.quantity}x {H.item_name(o.itemId)} "
-                                       f"for {o.costPerItem} {H.item_name(o.currencyId)} ({o.amountInStock} left)")
-                return out[:6] or ["Nobody is selling that."]
             if cmd == "leader":
                 if not steam_id:
                     return ["Use this in team chat."]

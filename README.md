@@ -1,7 +1,7 @@
 # KoodBot — a Rust+ bot
 
 A free, self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot written in Python.
-It sits in your team chat and an (optional) Discord channel and gives you server info, event alerts,
+It sits in your team chat and an (optional) Discord channel and gives you server and team info,
 smart switch control, raid alarm pings, timers and camera snapshots.
 
 > Unofficial. Not affiliated with Facepunch Studios. It only uses the official Rust+ companion API
@@ -9,10 +9,10 @@ smart switch control, raid alarm pings, timers and camera snapshots.
 
 ## Features
 
-- **Team chat commands** (`!pop`, `!time`, `!team`, `!cargo`, `!heli`, `!crate`, `!timer 10m furnace`...)
+- **Team chat commands** (`!pop`, `!time`, `!team`, `!afk`, `!timer 10m furnace`...)
 - **Smart devices**: toggle switches, list alarms, read storage monitors and TC upkeep
 - **Raid alarm pings** in Discord, with a `/alarm` panel to choose who gets pinged
-- **Event alerts**: cargo, patrol heli, Chinook, oil rig, locked crates, teammate deaths and logins
+- **Team alerts**: teammate logins, logouts and deaths
 - **`/camera`**: snapshots from your CCTV cameras, PTZ cameras, drones and turrets, with player names
   and (with Rust+ premium) what each player is wearing
 - **`/camera style:ai`** (optional): repaints the camera view to look like real Rust using a free AI model
@@ -76,14 +76,11 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 | `wipe` | Time since the last wipe |
 | `team` / `online` | Teammates: online, alive, grid, leader |
 | `afk` | Teammates who haven't moved for 5+ minutes |
-| `events` | Last 5 events |
-| `cargo` / `heli` / `chinook` | Where it is, or when it was last seen |
-| `crate` | Locked crates and time until unlock |
+| `events` | Last 5 events (logins, deaths, alarms) |
 | `sw <name> [on\|off]` | Toggle a smart switch (partial names work) |
 | `switches` / `alarms` / `monitors` / `entities` | List paired devices |
 | `sm <name>` | Storage monitor contents (+ upkeep on a TC) |
 | `upkeep` | Upkeep time on every monitored TC |
-| `vend <item>` | Search vending machines (only if your server sends vending data — many don't anymore) |
 | `leader` | Make yourself team leader (the bot's account must be leader) |
 | `rename <id> <name>` | Rename a paired device |
 | `servers` / `server <n>` | List / switch paired servers |
@@ -91,6 +88,13 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 | `map` | Server map image (Discord only) |
 | `/alarm` | Discord panel: pick who gets pinged when a raid alarm goes off |
 | `/camera <id> [style]` | Camera snapshot (see below) |
+
+## What Rust+ no longer allows
+
+Facepunch's Power Trip update (6 Aug 2026) stopped sending **vending machines and world events** (Cargo Ship,
+Patrol Helicopter, Chinook/oil rig, Travelling Vendor) to every Rust+ app and bot; locked crates and explosions
+were already removed in 2023. So KoodBot has no shop search or event alerts — no Rust+ bot can offer them
+without reading the game client, which can get you banned.
 
 ## Cameras
 

@@ -26,12 +26,6 @@
     "model": "@cf/black-forest-labs/flux-2-klein-4b"
   },
   "notify": {
-    "cargo": true,
-    "heli": true,
-    "chinook": true,
-    "crate": true,
-    "oil_rig": true,
-    "vendors": true,
     "team_online": true,
     "team_death": true,
     "alarms": true
