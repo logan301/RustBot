@@ -97,6 +97,9 @@ class Bot:
         self._camera_last_view = None
         self.next_timer_id = 1
         self._status_msg = None                     # cached discord.Message for the live status panel
+        self._down_since: float | None = None       # when the Rust+ connection was lost (down alerts)
+        self._down_reason = ""
+        self._down_alerted = False
         self.reset_state()
 
     # ------------------------------------------------------------------ timers
@@ -594,6 +597,8 @@ class Bot:
             if relay and exp and exp < time.time():
                 log.error("Rust+ login token expired - run setup_pairing.py again (it lasts ~14 days)")
                 await self.discord_send("Rust+ login expired. Run `setup_pairing.py` again to log in with Steam.")
+                self.mark_down("your Rust+ login expired (it lasts ~14 days) - run **Log In Again (every 14 "
+                               "days).bat** on your PC")
                 await self.reconnect.wait()
                 continue
             self.client = RustPlusClient(srv.get("ip"), srv.get("port"), srv["player_id"], srv["player_token"],
@@ -609,8 +614,11 @@ class Bot:
                 await asyncio.wait({closed, switch}, return_when=asyncio.FIRST_COMPLETED)
                 for t in (poll, closed, switch):
                     t.cancel()
+                if not switch.done():
+                    self.mark_down("the connection to the server closed (server restart or wipe?)")
             except Exception as e:
                 log.warning("Connection to %s failed: %s", srv.get("name"), e)
+                self.mark_down(f"it can't connect: {e}")
             finally:
                 await self.client.close()
             if not self.reconnect.is_set():
@@ -621,7 +629,34 @@ class Bot:
                     pass
                 delay = min(delay * 2, 120)
 
+    def mark_down(self, reason: str) -> None:
+        if self._down_since is None:
+            self._down_since = time.time()
+        self._down_reason = reason
+
+    async def down_alert_loop(self) -> None:
+        """DM the owner when Rust+ has been down for a few minutes, and again when it's back."""
+        while True:
+            await asyncio.sleep(30)
+            try:
+                da = self.cfg["down_alerts"]
+                if (self._down_since and not self._down_alerted
+                        and time.time() - self._down_since >= float(da.get("after_minutes", 3)) * 60):
+                    from down_alerts import dm_async
+                    name = (self.server or {}).get("name", "the server")
+                    mins = int((time.time() - self._down_since) // 60)
+                    self._down_alerted = await dm_async(
+                        self.discord, self.cfg, f"⚠️ **RustBot is disconnected** from {name} for {mins} min - "
+                        f"{self._down_reason}. Alarms won't reach you until it's back. It keeps retrying by itself.")
+            except Exception:
+                log.exception("down alert")
+
     async def on_connected(self) -> None:
+        if self._down_alerted:
+            from down_alerts import dm_async
+            asyncio.get_running_loop().create_task(dm_async(
+                self.discord, self.cfg, f"✅ **RustBot is back online** on {(self.server or {}).get('name', 'the server')}."))
+        self._down_since, self._down_alerted = None, False
         self.reset_state()
         self.load_time_profile()
         c = self.client
@@ -1137,6 +1172,7 @@ class Bot:
         else:
             log.warning("No FCM credentials - run setup_pairing.py to enable in-game pairing")
         await self.start_discord()
+        self._down_task = asyncio.create_task(self.down_alert_loop())
         try:
             await self.connection_loop()
         finally:

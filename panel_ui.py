@@ -356,6 +356,7 @@ SETTINGS = [  # (label, path in cfg)
     ("Alarm alerts", ("notify", "alarms")),
     ("Night warning", ("notify", "night_warning")),
     ("Night warning in Discord", ("notify", "night_warning_discord")),
+    ("Bot down DMs", ("down_alerts", "enabled")),
 ]
 OFF_BY_DEFAULT = {("notify", "night_warning_discord")}
 
@@ -372,7 +373,8 @@ def settings_embed(bot: "Bot", note: str = "") -> discord.Embed:
         "**Relay team chat** - copies in-game team chat here\n"
         "**Login / Death / Alarm alerts** - announce those in team chat (and Discord if Post events is on)\n"
         "**Night warning** - team chat message about a minute before night and before day\n"
-        "**Night warning in Discord** - post that warning in this channel too"))
+        "**Night warning in Discord** - post that warning in this channel too\n"
+        "**Bot down DMs** - DM you if the bot loses the server for a few minutes, or crashes"))
     srv = bot.server
     e.add_field(name="Active server", value=(srv or {}).get("name", "none") if srv else "none", inline=False)
     if note:

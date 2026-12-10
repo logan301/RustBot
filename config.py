@@ -29,6 +29,9 @@ DEFAULTS: dict[str, Any] = {
     # night_warning: team chat message ~1 minute before night/day; night_warning_discord: post it in Discord too
     "notify": {"team_online": True, "team_death": True, "alarms": True, "night_warning": True,
                "night_warning_discord": False},
+    # Discord DM when the bot loses Rust+ for after_minutes, or crashes (watchdog.py). users = Discord user ids;
+    # empty = the owner of the Discord bot application
+    "down_alerts": {"enabled": True, "users": [], "after_minutes": 3},
     # live status message posted with /status (edited every minute): {"channel_id", "message_id"}
     "status_message": {},
 }

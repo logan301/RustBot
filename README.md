@@ -22,6 +22,8 @@ smart switch control, raid alarm pings, timers and camera snapshots.
   to snapshot when the alarm goes off
 - **Team alerts**: teammate logins, logouts and deaths
 - **Night warning**: a team chat message about a minute before night (and before day); can also post in Discord
+- **Bot down alerts**: a Discord DM if the bot loses the server for 3+ minutes (and when it's back), and if it
+  crashes it restarts by itself and DMs you
 - **`/camera`**: snapshots from your CCTV cameras, PTZ cameras, drones and turrets, with player names
   and (with Rust+ premium) what each player is wearing
 - **`/camera style:ai`** (optional): repaints the camera view to look like real Rust using a free AI model
@@ -103,6 +105,10 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 
 The **night warning** is automatic. Turn it off, or also post it in Discord, with ⚙️ Settings under `/status`
 (*Night warning* / *Night warning in Discord*) or `notify.night_warning` / `notify.night_warning_discord` in `config.json`.
+
+**Bot down DMs** go to whoever owns the Discord bot application (or the user ids in `down_alerts.users`).
+Turn them off with ⚙️ Settings → *Bot down DMs*. `Start Bot.bat` runs the bot through `watchdog.py`, which restarts
+it after a crash (it gives up after 5 crashes in 10 minutes). Nothing can alert you if the whole PC is off.
 
 ## What Rust+ no longer allows
 

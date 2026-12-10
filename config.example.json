@@ -32,5 +32,10 @@
     "night_warning": true,
     "night_warning_discord": false
   },
+  "down_alerts": {
+    "enabled": true,
+    "users": [],
+    "after_minutes": 3
+  },
   "rustplus_auth_token": "(filled in by setup_pairing.py)"
 }

@@ -22,7 +22,7 @@ function Start-Bot {
     }
     # Own window so you can see the log. Closing that window also stops the bot.
     Start-Process -FilePath 'cmd.exe' -WorkingDirectory $BotDir `
-        -ArgumentList '/k', "title Rust Bot (close this window to stop the bot) && `"$Python`" bot.py"
+        -ArgumentList '/k', "title Rust Bot (close this window to stop the bot) && `"$Python`" watchdog.py"
     for ($i = 0; $i -lt 20 -and -not (Get-BotProcess); $i++) { Start-Sleep -Milliseconds 500 }
     if (Get-BotProcess) { Write-Host 'Bot started. Its log is in the "Rust Bot" window.' -ForegroundColor Green }
     else { Write-Host 'Bot did not start - check the "Rust Bot" window for an error.' -ForegroundColor Red }
