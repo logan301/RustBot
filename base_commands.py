@@ -186,7 +186,7 @@ class ImportView(discord.ui.View):
 
 # ====================================================================== commands
 def register(bot: "Bot", tree: app_commands.CommandTree) -> None:
-    group = app_commands.Group(name="base", description="Base builder: design new bases, import and view designs")
+    group = app_commands.Group(name="base", description="(Experimental) Base builder: design new bases, import and view designs")
 
     @group.command(name="design", description="Design a brand-new base for you, inspired by the base database")
     @app_commands.describe(wants="e.g. 'me and a friend, cheap, want a shooting floor' or '4 of us, tanky, honeycomb'")

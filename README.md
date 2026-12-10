@@ -92,7 +92,17 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 | `map` | Server map image (Discord only) |
 | `/alarm` | Discord panel: who gets pinged when a raid alarm goes off, and which cameras (max 3) to snapshot |
 | `/status` | Posts a pinned status message (pop, day/night, wipe, team online, recent events) that updates every minute, with buttons for Switches, Cameras, Alarms, Timers, Team and Settings. `/status remove` deletes it |
+| `/base` 🧪 | **Experimental** base builder: `/base design <what you want>` designs 3 new bases for you (picture, cost, upkeep, raid cost, 3D viewer, build steps); `/base import <youtube link>` reads a base video into the database (needs a free Gemini key); `/base list`, `/base view`, `/base verify` |
 | `/camera <id> [style]` | Camera snapshot (see below) |
+
+## Base builder (experimental) 🧪
+
+Still being tested - designs are simple and the costs, upkeep and raid numbers are estimates. `/base design`
+learns the style of the bases in `basebuilder/bases/` (group size, honeycomb, airlocks, floors, shooting roof)
+and builds new layouts that follow Rust's building rules. `/base import` and `python -m basebuilder.batch` read
+YouTube base videos with Google Gemini: put a free key from [Google AI Studio](https://aistudio.google.com/apikey)
+in `config.json` under `"gemini": {"api_key": "..."}`. Imported bases are marked unverified until someone checks
+them against the video.
 
 ## What Rust+ no longer allows
 
