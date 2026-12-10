@@ -126,6 +126,7 @@ class Bot:
             await self.say(text)
 
     def reset_state(self) -> None:
+        self._warned_phase = None   # day/night phase already warned about (night warning)
         self.map_size = 4000
         self.monuments: list = []
         self.info = None
@@ -652,10 +653,31 @@ class Bot:
         while True:
             try:
                 await self.update_team(await self.client.get_team_info())
-                self.record_time(await self.client.get_time())
+                t = await self.client.get_time()
+                self.record_time(t)
+                await self.check_night_warning(t)
             except RustPlusError as e:
                 log.warning("poll failed: %s", e)
             await asyncio.sleep(self.cfg["poll_seconds"])
+
+    async def check_night_warning(self, t: pb.AppTime) -> None:
+        """Say once, about a minute before sunset (and sunrise), that night (or day) is coming."""
+        day = t.sunrise <= t.time < t.sunset
+        secs, _ = self.time_left(t)
+        if self._warned_phase is not None and self._warned_phase != day:
+            self._warned_phase = None                       # the phase changed: arm the next warning
+        if secs > 75 or self._warned_phase == day:
+            return
+        self._warned_phase = day
+        if secs < 20:                                       # just connected right before it changes
+            return
+        text = f"{'Night' if day else 'Day'} in about 1 minute"
+        self.events.appendleft(f"{time.strftime('%H:%M')} {text}")
+        n = self.cfg["notify"]
+        if n.get("night_warning", True):
+            await self.say(text)
+        if n.get("night_warning_discord", False):
+            await self.discord_send(f"{'🌙' if day else '☀️'} **{text}**", force=True)
 
     async def update_team(self, team: pb.AppTeamInfo) -> None:
         now = time.time()

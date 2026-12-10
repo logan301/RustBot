@@ -1,0 +1,313 @@
+{
+ "format": 1,
+ "name": "Balanced solo 1x1 \u00b7 square airlock \u00b7 1 floor",
+ "author": "RustBot designer",
+ "source": "",
+ "tags": [
+  "airlock",
+  "armored-door",
+  "balanced",
+  "rustbot-design",
+  "solo"
+ ],
+ "notes": "A 1x1 core for a solo, a square airlock so the door is never open to the outside, 1 floor. Built in sheet metal outside and around the TC.",
+ "pieces": [
+  {
+   "id": "p1",
+   "type": "foundation",
+   "grade": "metal",
+   "level": 0,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "foundation",
+   "grade": "metal",
+   "level": 0,
+   "verts": [
+    [
+     -1.5,
+     -4.5
+    ],
+    [
+     1.5,
+     -4.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p3",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p4",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p5",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p6",
+   "type": "doorway",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -4.5
+    ],
+    [
+     1.5,
+     -4.5
+    ]
+   ]
+  },
+  {
+   "id": "p7",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     -4.5
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p8",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     -1.5,
+     -4.5
+    ]
+   ]
+  },
+  {
+   "id": "p9",
+   "type": "doorway",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p10",
+   "type": "floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  }
+ ],
+ "deployables": [
+  {
+   "id": "d11",
+   "type": "sheet_door",
+   "level": 0,
+   "pos": [
+    0.0,
+    -4.5
+   ],
+   "on": "p6",
+   "rot": 0.0
+  },
+  {
+   "id": "d12",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    0.0,
+    -4.5
+   ],
+   "on": "d11",
+   "rot": 0.0
+  },
+  {
+   "id": "d13",
+   "type": "armored_door",
+   "level": 0,
+   "pos": [
+    0.0,
+    -1.5
+   ],
+   "on": "p9",
+   "rot": 0.0
+  },
+  {
+   "id": "d14",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    0.0,
+    -1.5
+   ],
+   "on": "d13",
+   "rot": 0.0
+  },
+  {
+   "id": "d15",
+   "type": "tc",
+   "level": 0,
+   "pos": [
+    0.7,
+    0.7
+   ],
+   "on": "p1",
+   "rot": 180
+  },
+  {
+   "id": "d16",
+   "type": "large_box",
+   "level": 0,
+   "pos": [
+    -0.7,
+    0.8
+   ],
+   "on": "p1",
+   "rot": 0
+  },
+  {
+   "id": "d17",
+   "type": "large_box",
+   "level": 0,
+   "pos": [
+    0.8,
+    -0.6
+   ],
+   "on": "p1",
+   "rot": 90
+  },
+  {
+   "id": "d18",
+   "type": "workbench1",
+   "level": 0,
+   "pos": [
+    -0.7,
+    0.7
+   ],
+   "on": "p1",
+   "rot": 0
+  },
+  {
+   "id": "d19",
+   "type": "furnace",
+   "level": 0,
+   "pos": [
+    0.7,
+    -0.7
+   ],
+   "on": "p1",
+   "rot": 0
+  },
+  {
+   "id": "d20",
+   "type": "bed",
+   "level": 0,
+   "pos": [
+    -0.7,
+    -0.7
+   ],
+   "on": "p1",
+   "rot": 90
+  }
+ ],
+ "guessed": []
+}

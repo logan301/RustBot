@@ -1,0 +1,1328 @@
+{
+ "format": 1,
+ "name": "Balanced duo 2x2 \u00b7 triangle airlock \u00b7 3 floors \u00b7 shooting roof",
+ "author": "RustBot designer",
+ "source": "",
+ "tags": [
+  "airlock",
+  "armored-door",
+  "balanced",
+  "duo",
+  "rustbot-design",
+  "shooting-floor",
+  "tc-room"
+ ],
+ "notes": "A 2x2 core for a duo, a triangle airlock so the door is never open to the outside, the TC in its own room at the back, 3 floors, a roof hatch and half walls to shoot from. Built in sheet metal outside and around the TC.",
+ "pieces": [
+  {
+   "id": "p1",
+   "type": "foundation",
+   "grade": "metal",
+   "level": 0,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "foundation",
+   "grade": "metal",
+   "level": 0,
+   "verts": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p3",
+   "type": "foundation",
+   "grade": "metal",
+   "level": 0,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p4",
+   "type": "foundation",
+   "grade": "metal",
+   "level": 0,
+   "verts": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     4.5,
+     4.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p5",
+   "type": "tri_foundation",
+   "grade": "metal",
+   "level": 0,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     0.0,
+     -4.098
+    ]
+   ]
+  },
+  {
+   "id": "p6",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p7",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p8",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p9",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p10",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p11",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     4.5,
+     1.5
+    ],
+    [
+     4.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p12",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     4.5,
+     4.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p13",
+   "type": "doorway",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     0.0,
+     -4.098
+    ]
+   ]
+  },
+  {
+   "id": "p14",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     0.0,
+     -4.098
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p15",
+   "type": "doorway",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     4.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p16",
+   "type": "wall",
+   "grade": "metal",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     4.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p17",
+   "type": "doorway",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p18",
+   "type": "stairs_u",
+   "grade": "stone",
+   "level": 0,
+   "verts": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p19",
+   "type": "floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p20",
+   "type": "floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p21",
+   "type": "floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     4.5,
+     4.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p22",
+   "type": "tri_floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     0.0,
+     -4.098
+    ]
+   ]
+  },
+  {
+   "id": "p23",
+   "type": "wall",
+   "grade": "stone",
+   "level": 1,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p24",
+   "type": "wall",
+   "grade": "metal",
+   "level": 1,
+   "edge": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p25",
+   "type": "wall",
+   "grade": "metal",
+   "level": 1,
+   "edge": [
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p26",
+   "type": "wall",
+   "grade": "metal",
+   "level": 1,
+   "edge": [
+    [
+     -1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p27",
+   "type": "wall",
+   "grade": "metal",
+   "level": 1,
+   "edge": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p28",
+   "type": "wall",
+   "grade": "metal",
+   "level": 1,
+   "edge": [
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p29",
+   "type": "wall",
+   "grade": "metal",
+   "level": 1,
+   "edge": [
+    [
+     4.5,
+     1.5
+    ],
+    [
+     4.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p30",
+   "type": "wall",
+   "grade": "metal",
+   "level": 1,
+   "edge": [
+    [
+     4.5,
+     4.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p31",
+   "type": "wall",
+   "grade": "stone",
+   "level": 1,
+   "edge": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     4.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p32",
+   "type": "wall",
+   "grade": "metal",
+   "level": 1,
+   "edge": [
+    [
+     1.5,
+     4.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p33",
+   "type": "stairs_u",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p34",
+   "type": "floor",
+   "grade": "stone",
+   "level": 2,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p35",
+   "type": "floor",
+   "grade": "stone",
+   "level": 2,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p36",
+   "type": "floor",
+   "grade": "stone",
+   "level": 2,
+   "verts": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     4.5,
+     4.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p37",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p38",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p39",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p40",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     -1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p41",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p42",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p43",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     4.5,
+     1.5
+    ],
+    [
+     4.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p44",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     4.5,
+     4.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p45",
+   "type": "wall",
+   "grade": "stone",
+   "level": 2,
+   "edge": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     4.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p46",
+   "type": "wall",
+   "grade": "metal",
+   "level": 2,
+   "edge": [
+    [
+     1.5,
+     4.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p47",
+   "type": "stairs_u",
+   "grade": "stone",
+   "level": 2,
+   "verts": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p48",
+   "type": "floor",
+   "grade": "stone",
+   "level": 3,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p49",
+   "type": "floor",
+   "grade": "stone",
+   "level": 3,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p50",
+   "type": "floor",
+   "grade": "stone",
+   "level": 3,
+   "verts": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     4.5,
+     4.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p51",
+   "type": "doorway",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p52",
+   "type": "wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p53",
+   "type": "wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p54",
+   "type": "wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     -1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p55",
+   "type": "half_wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p56",
+   "type": "half_wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p57",
+   "type": "half_wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p58",
+   "type": "half_wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p59",
+   "type": "half_wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     4.5,
+     1.5
+    ],
+    [
+     4.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p60",
+   "type": "half_wall",
+   "grade": "metal",
+   "level": 3,
+   "edge": [
+    [
+     4.5,
+     4.5
+    ],
+    [
+     1.5,
+     4.5
+    ]
+   ]
+  },
+  {
+   "id": "p61",
+   "type": "floor",
+   "grade": "stone",
+   "level": 4,
+   "verts": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     1.5,
+     4.5
+    ],
+    [
+     -1.5,
+     4.5
+    ]
+   ]
+  }
+ ],
+ "deployables": [
+  {
+   "id": "d62",
+   "type": "armored_door",
+   "level": 0,
+   "pos": [
+    3.0,
+    1.5
+   ],
+   "on": "p15",
+   "rot": 0.0
+  },
+  {
+   "id": "d63",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    3.0,
+    1.5
+   ],
+   "on": "d62",
+   "rot": 0.0
+  },
+  {
+   "id": "d64",
+   "type": "sheet_door",
+   "level": 0,
+   "pos": [
+    -0.75,
+    -2.799
+   ],
+   "on": "p13",
+   "rot": -59.999272219172624
+  },
+  {
+   "id": "d65",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    -0.75,
+    -2.799
+   ],
+   "on": "d64",
+   "rot": -59.999272219172624
+  },
+  {
+   "id": "d66",
+   "type": "sheet_door",
+   "level": 0,
+   "pos": [
+    0.0,
+    -1.5
+   ],
+   "on": "p17",
+   "rot": 0.0
+  },
+  {
+   "id": "d67",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    0.0,
+    -1.5
+   ],
+   "on": "d66",
+   "rot": 0.0
+  },
+  {
+   "id": "d68",
+   "type": "sheet_door",
+   "level": 3,
+   "pos": [
+    0.0,
+    1.5
+   ],
+   "on": "p51",
+   "rot": 0.0
+  },
+  {
+   "id": "d69",
+   "type": "code_lock",
+   "level": 3,
+   "pos": [
+    0.0,
+    1.5
+   ],
+   "on": "d68",
+   "rot": 0.0
+  },
+  {
+   "id": "d70",
+   "type": "tc",
+   "level": 0,
+   "pos": [
+    3.7,
+    3.7
+   ],
+   "on": "p4",
+   "rot": 180
+  },
+  {
+   "id": "d71",
+   "type": "large_box",
+   "level": 0,
+   "pos": [
+    2.3,
+    3.8
+   ],
+   "on": "p4",
+   "rot": 0
+  },
+  {
+   "id": "d72",
+   "type": "large_box",
+   "level": 0,
+   "pos": [
+    3.8,
+    2.4
+   ],
+   "on": "p4",
+   "rot": 90
+  },
+  {
+   "id": "d73",
+   "type": "workbench1",
+   "level": 0,
+   "pos": [
+    -0.7,
+    0.7
+   ],
+   "on": "p1",
+   "rot": 0
+  },
+  {
+   "id": "d74",
+   "type": "furnace",
+   "level": 0,
+   "pos": [
+    2.3,
+    0.7
+   ],
+   "on": "p3",
+   "rot": 0
+  },
+  {
+   "id": "d75",
+   "type": "bed",
+   "level": 1,
+   "pos": [
+    -0.7,
+    0.7
+   ],
+   "on": "p19",
+   "rot": 90
+  },
+  {
+   "id": "d76",
+   "type": "bed",
+   "level": 1,
+   "pos": [
+    2.3,
+    0.7
+   ],
+   "on": "p20",
+   "rot": 90
+  },
+  {
+   "id": "d77",
+   "type": "large_box",
+   "level": 2,
+   "pos": [
+    -0.7,
+    0.7
+   ],
+   "on": "p34",
+   "rot": 0
+  },
+  {
+   "id": "d78",
+   "type": "furnace",
+   "level": 2,
+   "pos": [
+    2.3,
+    0.7
+   ],
+   "on": "p35",
+   "rot": 0
+  }
+ ],
+ "guessed": []
+}

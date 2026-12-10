@@ -25,8 +25,10 @@ DEFAULTS: dict[str, Any] = {
     "gemini": {"api_key": "", "model": "auto"},
     # /camera style:ai via Cloudflare Workers AI (free 10k neurons/day ~ 80 pictures); used when filled in
     "cloudflare": {"account_id": "", "api_token": "", "model": "@cf/black-forest-labs/flux-2-klein-4b"},
-    # teammate logins/deaths and raid alarms (map events were removed from Rust+ by Facepunch in Aug 2026)
-    "notify": {"team_online": True, "team_death": True, "alarms": True},
+    # teammate logins/deaths and raid alarms (map events were removed from Rust+ by Facepunch in Aug 2026);
+    # night_warning: team chat message ~1 minute before night/day; night_warning_discord: post it in Discord too
+    "notify": {"team_online": True, "team_death": True, "alarms": True, "night_warning": True,
+               "night_warning_discord": False},
     # live status message posted with /status (edited every minute): {"channel_id", "message_id"}
     "status_message": {},
 }

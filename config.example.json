@@ -28,7 +28,9 @@
   "notify": {
     "team_online": true,
     "team_death": true,
-    "alarms": true
+    "alarms": true,
+    "night_warning": true,
+    "night_warning_discord": false
   },
   "rustplus_auth_token": "(filled in by setup_pairing.py)"
 }

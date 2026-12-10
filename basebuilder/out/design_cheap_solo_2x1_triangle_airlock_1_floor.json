@@ -1,0 +1,372 @@
+{
+ "format": 1,
+ "name": "Cheap solo 2x1 \u00b7 triangle airlock \u00b7 1 floor",
+ "author": "RustBot designer",
+ "source": "",
+ "tags": [
+  "airlock",
+  "cheap",
+  "rustbot-design",
+  "solo"
+ ],
+ "notes": "A 2x1 core for a solo, a triangle airlock so the door is never open to the outside, 1 floor. Built in all stone.",
+ "pieces": [
+  {
+   "id": "p1",
+   "type": "foundation",
+   "grade": "stone",
+   "level": 0,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "foundation",
+   "grade": "stone",
+   "level": 0,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p3",
+   "type": "tri_foundation",
+   "grade": "stone",
+   "level": 0,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     0.0,
+     -4.098
+    ]
+   ]
+  },
+  {
+   "id": "p4",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p5",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p6",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p7",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p8",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     4.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p9",
+   "type": "doorway",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     0.0,
+     -4.098
+    ]
+   ]
+  },
+  {
+   "id": "p10",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     0.0,
+     -4.098
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p11",
+   "type": "doorway",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p12",
+   "type": "floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p13",
+   "type": "floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     4.5,
+     -1.5
+    ],
+    [
+     4.5,
+     1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  }
+ ],
+ "deployables": [
+  {
+   "id": "d14",
+   "type": "sheet_door",
+   "level": 0,
+   "pos": [
+    -0.75,
+    -2.799
+   ],
+   "on": "p9",
+   "rot": -59.999272219172624
+  },
+  {
+   "id": "d15",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    -0.75,
+    -2.799
+   ],
+   "on": "d14",
+   "rot": -59.999272219172624
+  },
+  {
+   "id": "d16",
+   "type": "sheet_door",
+   "level": 0,
+   "pos": [
+    0.0,
+    -1.5
+   ],
+   "on": "p11",
+   "rot": 0.0
+  },
+  {
+   "id": "d17",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    0.0,
+    -1.5
+   ],
+   "on": "d16",
+   "rot": 0.0
+  },
+  {
+   "id": "d18",
+   "type": "tc",
+   "level": 0,
+   "pos": [
+    3.7,
+    0.7
+   ],
+   "on": "p2",
+   "rot": 180
+  },
+  {
+   "id": "d19",
+   "type": "large_box",
+   "level": 0,
+   "pos": [
+    2.3,
+    0.8
+   ],
+   "on": "p2",
+   "rot": 0
+  },
+  {
+   "id": "d20",
+   "type": "large_box",
+   "level": 0,
+   "pos": [
+    3.8,
+    -0.6
+   ],
+   "on": "p2",
+   "rot": 90
+  },
+  {
+   "id": "d21",
+   "type": "workbench1",
+   "level": 0,
+   "pos": [
+    -0.7,
+    0.7
+   ],
+   "on": "p1",
+   "rot": 0
+  },
+  {
+   "id": "d22",
+   "type": "furnace",
+   "level": 0,
+   "pos": [
+    0.7,
+    -0.7
+   ],
+   "on": "p1",
+   "rot": 0
+  },
+  {
+   "id": "d23",
+   "type": "bed",
+   "level": 0,
+   "pos": [
+    -0.7,
+    -0.7
+   ],
+   "on": "p1",
+   "rot": 90
+  }
+ ],
+ "guessed": []
+}

@@ -354,11 +354,14 @@ SETTINGS = [  # (label, path in cfg)
     ("Login alerts", ("notify", "team_online")),
     ("Death alerts", ("notify", "team_death")),
     ("Alarm alerts", ("notify", "alarms")),
+    ("Night warning", ("notify", "night_warning")),
+    ("Night warning in Discord", ("notify", "night_warning_discord")),
 ]
+OFF_BY_DEFAULT = {("notify", "night_warning_discord")}
 
 
 def _get(bot: "Bot", path) -> bool:
-    return bool(bot.cfg[path[0]].get(path[1], path[0] == "notify"))
+    return bool(bot.cfg[path[0]].get(path[1], path[0] == "notify" and path not in OFF_BY_DEFAULT))
 
 
 def settings_embed(bot: "Bot", note: str = "") -> discord.Embed:
@@ -367,7 +370,9 @@ def settings_embed(bot: "Bot", note: str = "") -> discord.Embed:
     e.add_field(name="What these do", inline=False, value=(
         "**Post events** - logins, deaths, switch changes and connection notes go to Discord too\n"
         "**Relay team chat** - copies in-game team chat here\n"
-        "**Login / Death / Alarm alerts** - announce those in team chat (and Discord if Post events is on)"))
+        "**Login / Death / Alarm alerts** - announce those in team chat (and Discord if Post events is on)\n"
+        "**Night warning** - team chat message about a minute before night and before day\n"
+        "**Night warning in Discord** - post that warning in this channel too"))
     srv = bot.server
     e.add_field(name="Active server", value=(srv or {}).get("name", "none") if srv else "none", inline=False)
     if note:
@@ -387,7 +392,7 @@ class SettingsMenu(discord.ui.View):
             self.add_item(b)
         servers = list(bot.cfg["servers"].items())[:25]
         if servers:
-            sel = discord.ui.Select(placeholder="Switch server", row=2, options=[
+            sel = discord.ui.Select(placeholder="Switch server", row=3, options=[
                 discord.SelectOption(label=(s.get("name") or k)[:100], value=k,
                                      default=k == bot.cfg.get("active_server")) for k, s in servers])
 

@@ -21,6 +21,7 @@ smart switch control, raid alarm pings, timers and camera snapshots.
 - **Raid alarm pings** in Discord, with a `/alarm` panel to choose who gets pinged and up to 3 cameras
   to snapshot when the alarm goes off
 - **Team alerts**: teammate logins, logouts and deaths
+- **Night warning**: a team chat message about a minute before night (and before day); can also post in Discord
 - **`/camera`**: snapshots from your CCTV cameras, PTZ cameras, drones and turrets, with player names
   and (with Rust+ premium) what each player is wearing
 - **`/camera style:ai`** (optional): repaints the camera view to look like real Rust using a free AI model
@@ -99,6 +100,9 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 | `/alarm` | Discord panel: who gets pinged when a raid alarm goes off, and which cameras (max 3) to snapshot |
 | `/status` | Posts a pinned status message (pop, day/night, wipe, team online, recent events) that updates every minute, with buttons for Switches, Cameras, Alarms, Timers, Team and Settings. `/status remove` deletes it |
 | `/camera <id> [style]` | Camera snapshot (see below) |
+
+The **night warning** is automatic. Turn it off, or also post it in Discord, with ⚙️ Settings under `/status`
+(*Night warning* / *Night warning in Discord*) or `notify.night_warning` / `notify.night_warning_discord` in `config.json`.
 
 ## What Rust+ no longer allows
 
