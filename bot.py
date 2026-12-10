@@ -60,8 +60,8 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
               "Discord members get pinged when a raid alarm goes off, which alarms ping, a cooldown, "
               "on/off, a test ping button, and up to 3 cameras whose snapshots are posted with the ping "
               "(cameras only work while you're offline)."),
-    "base": ("/base find|import|list|view|verify", "Discord slash commands for the base builder. `/base find` "
-             "takes what you want (e.g. 'duo, cheap, shooting floor') and gives 3 base designs with a picture, "
+    "base": ("/base design|import|list|view|verify", "Discord slash commands for the base builder. `/base design` "
+             "takes what you want (e.g. 'duo, cheap, shooting floor') and designs 3 brand-new bases, inspired by the database, with a picture, "
              "cost, upkeep, doors to the TC and raid cost, plus a 3D viewer file and build steps. `/base import` "
              "reads a YouTube base video with Gemini (asks you about anything unclear) and adds it to the "
              "database. `/base list`, `/base view` and `/base verify` manage the database."),
@@ -1065,7 +1065,7 @@ class Bot:
 
         try:
             from base_commands import register as register_base
-            register_base(self, tree)               # /base find|import|list|view|verify
+            register_base(self, tree)               # /base design|import|list|view|verify
         except Exception:
             log.exception("base builder commands not loaded")
 

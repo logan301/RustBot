@@ -1,6 +1,6 @@
 """Discord /base commands for the base builder.
 
-/base find <what you want>      3 base options that fit you, with pictures, costs and raid cost
+/base design <what you want>    3 brand-new bases designed for you, inspired by the database
 /base import <youtube link>     read a base video with Gemini, answer its questions, add it to the database
 /base list                      what's in the database
 /base view <base>               one base: picture, stats, 3D viewer file and build steps
@@ -23,7 +23,8 @@ from basebuilder import rustdata as R
 from basebuilder.analyze import analyze
 from basebuilder.model import Base, build_steps, costs
 from basebuilder.preview import render
-from basebuilder.recommend import DB, recommend
+from basebuilder.generator import design
+from basebuilder.recommend import DB
 from basebuilder.viewer import write as write_viewer
 
 if TYPE_CHECKING:
@@ -162,7 +163,7 @@ class ImportView(discord.ui.View):
         path = os.path.join(DB, slug + ".json")
         base.save(path)
         e = discord.Embed(title=f"✅ Added: {base.name}"[:256], color=0x3BA55D,
-                          description="It's in the database as **unverified** - `/base find` will suggest it, "
+                          description="It's in the database as **unverified** - `/base design` will learn from it, "
                                       "with a note to compare against the video. Once you've checked it, use "
                                       "`/base verify`.")
         _stats_fields(e, base)
@@ -185,34 +186,36 @@ class ImportView(discord.ui.View):
 
 # ====================================================================== commands
 def register(bot: "Bot", tree: app_commands.CommandTree) -> None:
-    group = app_commands.Group(name="base", description="Base builder: find, import and view Rust base designs")
+    group = app_commands.Group(name="base", description="Base builder: design new bases, import and view designs")
 
-    @group.command(name="find", description="Get 3 base designs that fit you, with cost and raid cost")
-    @app_commands.describe(wants="e.g. 'duo, cheap, want a shooting floor, no bunker' or 'me and 3 friends, tanky'")
-    async def find(interaction: discord.Interaction, wants: str):
+    @group.command(name="design", description="Design a brand-new base for you, inspired by the base database")
+    @app_commands.describe(wants="e.g. 'me and a friend, cheap, want a shooting floor' or '4 of us, tanky, honeycomb'")
+    async def design_cmd(interaction: discord.Interaction, wants: str):
         await interaction.response.defer(thinking=True)
-        res = await asyncio.get_running_loop().run_in_executor(None, recommend, wants)
+        res = await asyncio.get_running_loop().run_in_executor(None, design, wants)
         opts = res["options"]
         if not opts:
-            await interaction.followup.send("The database is empty - add bases with `/base import`.")
+            await interaction.followup.send("I couldn't design a base for that - try fewer must-haves.")
             return
         embeds, files, paths = [], [], []
-        pics = await asyncio.gather(*[_picture(o["file"], f"option{n}") for n, o in enumerate(opts, 1)])
+        pics = await asyncio.gather(*[_picture(o["file"], f"design{n}") for n, o in enumerate(opts, 1)])
         for n, (o, pic) in enumerate(zip(opts, pics), 1):
-            e = discord.Embed(title=f"{n}. {o['title']}"[:256], color=COLOR,
-                              description=("; ".join(o["changes"]) + ("\n**Why:** " + ", ".join(o["why"]) if o["why"] else ""))[:4000])
+            e = discord.Embed(title=f"{n}. {o['title']}"[:256], color=COLOR, description=o["changes"][0][:4000])
             _stats_fields(e, o["base"])
-            for t in o["tips"][:3]:
-                e.add_field(name="💡 Tip", value=t[:1024], inline=False)
-            if o.get("credit"):
-                e.set_footer(text=f"Design by {o['credit']}" + (f" · {o['source']}" if o.get("source") else ""))
+            if o["inspired"]:
+                e.add_field(name="✨ Inspired by", value="\n".join(o["inspired"])[:1024], inline=False)
+            for t in o["missing"][:2]:
+                e.add_field(name="💡 Note", value=t[:1024], inline=False)
             if pic:
-                e.set_image(url=f"attachment://option{n}.png")
+                e.set_image(url=f"attachment://design{n}.png")
                 files.append(pic)
             embeds.append(e)
             paths.append(o["file"])
-        await interaction.followup.send(content=f"🏠 **Base ideas for:** {res['understood']}", embeds=embeds,
-                                        files=files, view=BaseButtons(paths, [str(n) for n in range(1, len(paths) + 1)]))
+        st = res["style"]
+        head = (f"🏗️ **New bases for:** {res['understood']}\n-# Learned from {st['count']} base(s) in the database "
+                f"· tried {res['tried']} layouts, {res['valid']} passed the building rules")
+        await interaction.followup.send(content=head, embeds=embeds, files=files,
+                                        view=BaseButtons(paths, [str(n) for n in range(1, len(paths) + 1)]))
 
     @group.command(name="import", description="Read a Rust base from a YouTube video into the database (uses Gemini)")
     @app_commands.describe(url="YouTube link to a base showcase / tutorial video",
