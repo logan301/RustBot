@@ -61,7 +61,8 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
               "on/off, a test ping button, and up to 3 cameras whose snapshots are posted with the ping "
               "(cameras only work while you're offline)."),
     "status": ("/status [remove]", "Discord slash command. Posts and pins a live status message (players, "
-               "day/night, wipe, who's online and where, recent events) that updates itself every minute. "
+               "day/night, wipe, who's online and where, recent events) that updates itself every minute, with "
+               "buttons for Switches, Cameras, Alarms, Timers, Team and Settings (menus only you can see). "
                "Run it again to move it to the bottom; /status remove deletes it."),
 }
 HELP_ALIASES = {"online": "team", "switch": "sw", "storage": "sm"}
@@ -487,7 +488,8 @@ class Bot:
         import discord
         info, t = await self._status_data()
         try:
-            await msg.edit(content=None, embed=status_embed(self, info, t))
+            from panel_ui import StatusPanel
+            await msg.edit(content=None, embed=status_embed(self, info, t), view=StatusPanel(self))
         except discord.NotFound:
             self.cfg["status_message"] = {}
             self._status_msg = None
@@ -749,12 +751,12 @@ class Bot:
             if args[0].lower() in ("stop", "cancel", "del", "remove"):
                 which = args[1].lstrip("#") if len(args) > 1 else ""
                 if which == "all":
-                    for t in list(self.timers.values()):
-                        t["task"].cancel()
+                    for tid in list(self.timers):
+                        self.timers.pop(tid)["task"].cancel()
                     return ["All timers stopped."]
                 if not which.isdigit() or int(which) not in self.timers:
                     return [f"No timer #{which}. See {p}timers"]
-                t = self.timers[int(which)]
+                t = self.timers.pop(int(which))
                 t["task"].cancel()
                 return [f"Timer #{which} '{t['label']}' stopped."]
             secs = H.parse_duration(args[0])
@@ -1008,6 +1010,8 @@ class Bot:
             view.add_item(refresh)
             await interaction.followup.send(embed=embed, files=files, view=view)
 
+        self.send_camera = send_camera   # used by the panel's Cameras menu
+
         @tree.command(name="camera", description="Post a snapshot from a CCTV/PTZ camera, drone or turret")
         @discord.app_commands.describe(camera_id="The camera's identifier, set in game (hold E on the camera)",
                                        style="accurate = true view (default); ai = repainted by an AI image model "
@@ -1040,7 +1044,8 @@ class Bot:
                 return
             await interaction.response.defer(ephemeral=True, thinking=True)
             info, t = await self._status_data()
-            msg = await interaction.channel.send(embed=status_embed(self, info, t))
+            from panel_ui import StatusPanel
+            msg = await interaction.channel.send(embed=status_embed(self, info, t), view=StatusPanel(self))
             self._status_msg = msg
             self.cfg["status_message"] = {"channel_id": str(msg.channel.id), "message_id": str(msg.id)}
             save_config(self.cfg)
@@ -1071,6 +1076,10 @@ class Bot:
                 tree.copy_global_to(guild=guild)   # guild sync shows up instantly
                 await tree.sync(guild=guild)
                 log.info("Slash commands synced to %s", guild.name)
+            if not getattr(self, "_panel_added", False):
+                from panel_ui import StatusPanel
+                client.add_view(StatusPanel(self))   # status buttons keep working after a restart
+                self._panel_added = True
             if not getattr(self, "_status_task", None):
                 self._status_task = asyncio.create_task(self.status_loop())
 
