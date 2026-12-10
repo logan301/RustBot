@@ -1,0 +1,141 @@
+# KoodBot — a Rust+ bot
+
+A free, self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot written in Python.
+It sits in your team chat and an (optional) Discord channel and gives you server info, event alerts,
+smart switch control, raid alarm pings, timers and camera snapshots.
+
+> Unofficial. Not affiliated with Facepunch Studios. It only uses the official Rust+ companion API
+> (the same one the Rust+ phone app uses), so it doesn't touch the game client.
+
+## Features
+
+- **Team chat commands** (`!pop`, `!time`, `!team`, `!cargo`, `!heli`, `!crate`, `!timer 10m furnace`...)
+- **Smart devices**: toggle switches, list alarms, read storage monitors and TC upkeep
+- **Raid alarm pings** in Discord, with a `/alarm` panel to choose who gets pinged
+- **Event alerts**: cargo, patrol heli, Chinook, oil rig, locked crates, teammate deaths and logins
+- **`/camera`**: snapshots from your CCTV cameras, PTZ cameras, drones and turrets, with player names
+  and (with Rust+ premium) what each player is wearing
+- **`/camera style:ai`** (optional): repaints the camera view to look like real Rust using a free AI model
+- Works with Facepunch's current relay-based Rust+ connection (no server IP/port needed)
+
+## Requirements
+
+- Windows 10/11 (the bot's Python code also runs on Linux/macOS, but the helper scripts are for Windows)
+- [Python 3.11+](https://www.python.org/downloads/) — tick **"Add python.exe to PATH"** when installing
+- Google Chrome or Microsoft Edge (only for the one-time Steam login)
+- A Steam account that owns Rust
+
+## Install
+
+1. Download this repo (**Code → Download ZIP**) and unzip it somewhere permanent, e.g. `C:\RustBot`.
+2. Double-click **`install.bat`**. It:
+   - creates a private Python environment (`.venv`) and installs the packages
+   - downloads Rust item names (`fetch_items.py`)
+   - opens a browser window for the **Steam login**. Log in, and when Facepunch shows its
+     third-party app warning, read it and click Continue yourself to allow Rust+.
+   - optionally asks for your Discord bot token (see below)
+3. Double-click **`Start Bot.bat`**. A window titled "Rust Bot" opens with the log — keep it open
+   (closing it stops the bot).
+4. In Rust: **ESC → Rust+ → Pair with Server**. The bot connects and says hello in team chat.
+5. To pair devices, hold **E** on a smart switch / smart alarm / storage monitor / camera → **Pair**.
+
+| Script | What it does |
+|---|---|
+| `Start Bot.bat` | Starts the bot in its own window |
+| `Stop Bot.bat` | Stops it |
+| `Restart Bot.bat` | Restart (after changing `config.json`) |
+| `Is Bot Running.bat` | Shows if it's running |
+| `Log In Again (every 14 days).bat` | Facepunch's Rust+ login expires after ~14 days — run this to log in again |
+
+Optional: run `launcher\build_launcher.ps1` to build a double-clickable **Start Rust Bot.exe**.
+
+## Discord (optional)
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**.
+2. **Bot** tab → **Reset Token** → copy the token. Turn on **Message Content Intent**.
+3. **OAuth2 → URL Generator**: scopes `bot` + `applications.commands`; permissions *View Channels*,
+   *Send Messages*, *Embed Links*, *Attach Files*, *Read Message History*. Open the URL and add the bot to
+   your server.
+4. In Discord, enable **Developer Mode** (Settings → Advanced), right-click your channel → **Copy Channel ID**.
+5. Run `.venv\Scripts\python set_discord.py` (token input is hidden) or put both into `config.json` under
+   `"discord"`, then restart the bot.
+
+By default Discord only gets replies to commands typed in Discord. Set `"post_events": true` /
+`"relay_team_chat": true` in `config.json` if you want alerts or team chat copied there too.
+
+## Commands
+
+Type them in team chat with the prefix (`!` by default) or in the Discord channel.
+`!help <command>` / `/help <command>` explains any command.
+
+| Command | Description |
+|---|---|
+| `help [command]` | List commands or explain one |
+| `pop` | Player count and queue |
+| `time` | In-game time and real time until day/night |
+| `wipe` | Time since the last wipe |
+| `team` / `online` | Teammates: online, alive, grid, leader |
+| `afk` | Teammates who haven't moved for 5+ minutes |
+| `events` | Last 5 events |
+| `cargo` / `heli` / `chinook` | Where it is, or when it was last seen |
+| `crate` | Locked crates and time until unlock |
+| `sw <name> [on\|off]` | Toggle a smart switch (partial names work) |
+| `switches` / `alarms` / `monitors` / `entities` | List paired devices |
+| `sm <name>` | Storage monitor contents (+ upkeep on a TC) |
+| `upkeep` | Upkeep time on every monitored TC |
+| `vend <item>` | Search vending machines (only if your server sends vending data — many don't anymore) |
+| `leader` | Make yourself team leader (the bot's account must be leader) |
+| `rename <id> <name>` | Rename a paired device |
+| `servers` / `server <n>` | List / switch paired servers |
+| `timer <time> [label]` / `timers` | Countdown timers announced in chat, e.g. `!timer 1h30m raid` |
+| `map` | Server map image (Discord only) |
+| `/alarm` | Discord panel: pick who gets pinged when a raid alarm goes off |
+| `/camera <id> [style]` | Camera snapshot (see below) |
+
+## Cameras
+
+Set a camera's ID in game (hold **E** on it), then use `/camera <id>` in Discord.
+
+- Rust+ only shows cameras while **your character is offline** (left the server).
+- Monument cameras can't be viewed.
+- The picture is rebuilt from Rust+'s low-resolution depth data — it's not a real screenshot.
+  With **Rust+ premium** the bot also gets the objects in view, so walls/foundations are drawn with
+  their real building grade, and each player's pose and clothing is listed.
+
+### `style:ai` (optional, free)
+
+`/camera <id> style:ai` sends the bot's picture to an AI image model that repaints it to look like Rust,
+keeping the layout. It can invent details, so the accurate view is always shown next to it.
+
+**Free option — Cloudflare Workers AI** (~80 pictures/day free, no card):
+1. Create a free account at <https://dash.cloudflare.com/sign-up>.
+2. Dashboard → **Workers AI** → **Use REST API**: copy the **Account ID** and click
+   **Create a Workers AI API Token**.
+3. Put both into `config.json` → `"cloudflare": {"account_id": "...", "api_token": "..."}`.
+
+Alternative: Google Gemini (`"gemini": {"api_key": "..."}`) — needs billing enabled for image generation.
+
+Optional: put your own Rust screenshots in `references/` to help the AI (see `references/README.md`).
+
+## Configuration
+
+`config.json` is created on first run (see `config.example.json` for every option). The bot reads it at
+start, so restart after editing. **Never share `config.json` or `last_push.json`** — they contain your
+Rust+, Discord and AI tokens.
+
+## Play fair
+
+- The bot rate-limits itself to stay within Facepunch's Rust+ limits. Don't remove that.
+- Don't use other people's tokens, and don't use the bot to spam team chat or Discord.
+- Only use it on your own account.
+
+## Credits
+
+Built on the Rust+ protocol from [rustplus.js](https://github.com/liamcottle/rustplus.js) (MIT); camera
+decoder ported from [RustPlusApi](https://github.com/HandyS11/RustPlusApi) (MIT). Item names from
+[rustplusplus](https://github.com/alexemanuelol/rustplusplus) (downloaded at install). See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## License
+
+[MIT](LICENSE)

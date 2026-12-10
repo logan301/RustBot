@@ -1,0 +1,23 @@
+# --- secrets: NEVER commit these ---
+config.json
+config.json.tmp
+last_push.json
+*.key
+.env
+
+# --- runtime ---
+bot.pid
+items.json
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+
+# --- your own reference screenshots (Rust art belongs to Facepunch) ---
+references/*
+!references/README.md
+
+# --- build output ---
+launcher/*.exe
+Start Rust Bot.exe

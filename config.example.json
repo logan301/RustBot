@@ -1,0 +1,40 @@
+{
+  "prefix": "!",
+  "bot_tag": "[BOT]",
+  "discord": {
+    "token": "",
+    "channel_id": 0,
+    "post_events": false,
+    "relay_team_chat": false
+  },
+  "servers": {},
+  "active_server": "",
+  "poll_seconds": 10,
+  "alarm_ping": {
+    "enabled": true,
+    "users": [],
+    "alarms": "all",
+    "cooldown": 60
+  },
+  "gemini": {
+    "api_key": "",
+    "model": "auto"
+  },
+  "cloudflare": {
+    "account_id": "",
+    "api_token": "",
+    "model": "@cf/black-forest-labs/flux-2-klein-4b"
+  },
+  "notify": {
+    "cargo": true,
+    "heli": true,
+    "chinook": true,
+    "crate": true,
+    "oil_rig": true,
+    "vendors": true,
+    "team_online": true,
+    "team_death": true,
+    "alarms": true
+  },
+  "rustplus_auth_token": "(filled in by setup_pairing.py)"
+}
