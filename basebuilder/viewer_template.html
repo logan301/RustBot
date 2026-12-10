@@ -39,6 +39,7 @@ input[type=range]{width:100%}
  <h2>Floors</h2><div class="row" id="floors"></div>
  <h2>Cost</h2><table id="cost"></table>
  <h2>Upkeep per day</h2><table id="upkeep"></table>
+ <h2>Defence</h2><table id="defence"></table>
  <h2>Checks</h2><div id="checks"></div>
  <div class="sub" style="margin-top:10px">Drag to rotate · pinch/scroll to zoom · tap a piece for details. Numbers are approximate.</div>
 </div>
@@ -57,6 +58,10 @@ $('tags').innerHTML = B.tags.map(t => `<span>${t}</span>`).join('');
 $('notes').textContent = B.notes || '';
 $('cost').innerHTML = fmt(D.costs.total) + `<tr><td colspan=2 class="sub">${D.costs.blocks} building pieces, ${B.deployables.length} deployables. Includes the twig you place first.</td></tr>`;
 $('upkeep').innerHTML = fmt(D.costs.upkeep_day);
+const A = D.analysis;
+$('defence').innerHTML = A.raid_rockets == null ? '<tr><td class="sub">No TC on the ground floor to measure</td></tr>' :
+  `<tr><td>Doors to the TC</td><td>${A.doors_to_tc ?? '-'}</td></tr><tr><td>Cheapest raid from outside</td><td>${A.raid_rockets} rockets / ${A.raid_c4} C4</td></tr>` +
+  `<tr><td colspan=2 class="sub">Ground-floor path only. Sized for: ${A.group}.</td></tr>`;
 $('checks').innerHTML = D.problems.length ? D.problems.map(p => `<div class="warn">⚠ ${p}</div>`).join('') : '<div class="ok">✓ Follows the building rules we check</div>';
 if (B.guessed && B.guessed.length) $('checks').innerHTML += `<div class="warn">${B.guessed.length} piece(s) were guessed (orange)</div>`;
 $('toggle').onclick = () => $('panel').classList.toggle('hide');

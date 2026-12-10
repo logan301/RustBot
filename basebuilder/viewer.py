@@ -9,6 +9,7 @@ import os
 import sys
 
 from . import rustdata as R
+from .analyze import analyze
 from .model import Base, build_steps, check, costs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +21,7 @@ def page(base: Base) -> str:
         "steps": build_steps(base),
         "costs": costs(base),
         "problems": check(base),
+        "analysis": analyze(base),
         "names": {k: v[0] for k, v in R.BLOCKS.items()} | {k: v[0] for k, v in R.DEPLOYABLES.items()},
         "grades": R.GRADE_NAMES,
         "res": R.RESOURCE_NAMES,

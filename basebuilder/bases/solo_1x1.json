@@ -1,0 +1,291 @@
+{
+ "format": 1,
+ "name": "1x1 solo with triangle airlock",
+ "author": "RustBot",
+ "source": "",
+ "tags": [
+  "solo",
+  "1x1",
+  "airlock",
+  "cheap",
+  "starter"
+ ],
+ "notes": "The cheapest real base: one square, a triangle airlock and a flat roof. Good for the first hour of a wipe or a hidden stash base.",
+ "pieces": [
+  {
+   "id": "p1",
+   "type": "foundation",
+   "grade": "stone",
+   "level": 0,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p2",
+   "type": "tri_foundation",
+   "grade": "stone",
+   "level": 0,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     0.0,
+     -4.098
+    ]
+   ]
+  },
+  {
+   "id": "p3",
+   "type": "doorway",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p4",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p5",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p6",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p7",
+   "type": "doorway",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     0.0,
+     -4.098
+    ]
+   ]
+  },
+  {
+   "id": "p8",
+   "type": "wall",
+   "grade": "stone",
+   "level": 0,
+   "edge": [
+    [
+     0.0,
+     -4.098
+    ],
+    [
+     1.5,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "id": "p9",
+   "type": "floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     1.5,
+     1.5
+    ],
+    [
+     -1.5,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "p10",
+   "type": "tri_floor",
+   "grade": "stone",
+   "level": 1,
+   "verts": [
+    [
+     1.5,
+     -1.5
+    ],
+    [
+     -1.5,
+     -1.5
+    ],
+    [
+     0.0,
+     -4.098
+    ]
+   ]
+  }
+ ],
+ "deployables": [
+  {
+   "id": "d11",
+   "type": "sheet_door",
+   "level": 0,
+   "pos": [
+    -0.75,
+    -2.799
+   ],
+   "on": "p7",
+   "rot": -59.999272219172624
+  },
+  {
+   "id": "d12",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    -0.75,
+    -2.799
+   ],
+   "on": "d11",
+   "rot": -59.999272219172624
+  },
+  {
+   "id": "d13",
+   "type": "sheet_door",
+   "level": 0,
+   "pos": [
+    0.0,
+    -1.5
+   ],
+   "on": "p3",
+   "rot": 0.0
+  },
+  {
+   "id": "d14",
+   "type": "code_lock",
+   "level": 0,
+   "pos": [
+    0.0,
+    -1.5
+   ],
+   "on": "d13",
+   "rot": 0.0
+  },
+  {
+   "id": "d15",
+   "type": "tc",
+   "level": 0,
+   "pos": [
+    0.8,
+    0.7
+   ],
+   "on": "p1",
+   "rot": 180
+  },
+  {
+   "id": "d16",
+   "type": "large_box",
+   "level": 0,
+   "pos": [
+    -0.7,
+    0.9
+   ],
+   "on": "p1",
+   "rot": 0
+  },
+  {
+   "id": "d17",
+   "type": "furnace",
+   "level": 0,
+   "pos": [
+    0.9,
+    -0.6
+   ],
+   "on": "p1",
+   "rot": 0
+  },
+  {
+   "id": "d18",
+   "type": "sleeping_bag",
+   "level": 0,
+   "pos": [
+    -0.9,
+    -0.3
+   ],
+   "on": "p1",
+   "rot": 90
+  }
+ ],
+ "guessed": []
+}
