@@ -4,6 +4,8 @@ A free, self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot 
 It sits in your team chat and an (optional) Discord channel and gives you server and team info,
 smart switch control, raid alarm pings, timers and camera snapshots.
 
+📺 **Video guide:** [How to install and use RustBot](https://youtu.be/8-s49CkWsYg) (3 minutes)
+
 🤖 Made with [Claude](https://claude.ai) (Anthropic's AI) using [Claude Code](https://claude.com/claude-code).
 
 > Unofficial. Not affiliated with Facepunch Studios. It only uses the official Rust+ companion API
@@ -32,6 +34,8 @@ smart switch control, raid alarm pings, timers and camera snapshots.
 - A Steam account that owns Rust
 
 ## Install
+
+Prefer watching? Here's the [3-minute video guide](https://youtu.be/8-s49CkWsYg).
 
 1. Download this repo (**Code → Download ZIP**) and unzip it somewhere permanent, e.g. `C:\RustBot`.
 2. Double-click **`install.bat`**. It:
