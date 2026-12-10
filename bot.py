@@ -60,6 +60,10 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
               "Discord members get pinged when a raid alarm goes off, which alarms ping, a cooldown, "
               "on/off, a test ping button, and up to 3 cameras whose snapshots are posted with the ping "
               "(cameras only work while you're offline)."),
+    "update": ("/update", "Discord slash command. Checks GitHub for a newer RustBot. The bot also checks by itself "
+               "every 6 hours and posts in Discord when there's one, with Download & install / Not now / Skip this "
+               "version buttons (only the bot's owner or a server admin can install). Your config, logins and "
+               "downloads are kept; the bot restarts itself after installing."),
     "status": ("/status [remove]", "Discord slash command. Posts and pins a live status message (players, "
                "day/night, wipe, who's online and where, recent events) that updates itself every minute, with "
                "buttons for Switches, Cameras, Alarms, Timers, Team and Settings (menus only you can see). "
@@ -1115,6 +1119,9 @@ class Bot:
                 note = f"Posted, but pinning failed: {e}"
             await interaction.followup.send(f"{note} It updates every minute.", ephemeral=True)
 
+        import update_ui
+        update_ui.register(self, tree)              # /update
+
         @client.event
         async def on_ready():
             self.discord_channel = client.get_channel(int(dc["channel_id"]))
@@ -1136,7 +1143,9 @@ class Bot:
             if not getattr(self, "_panel_added", False):
                 from panel_ui import StatusPanel
                 client.add_view(StatusPanel(self))   # status buttons keep working after a restart
+                client.add_view(update_ui.UpdateView(self))
                 self._panel_added = True
+                self._update_task = asyncio.create_task(update_ui.update_loop(self))
             if not getattr(self, "_status_task", None):
                 self._status_task = asyncio.create_task(self.status_loop())
 

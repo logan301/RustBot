@@ -47,6 +47,9 @@ def main() -> None:
         code, tail = run_once()
         if code == 0:
             return                                    # stopped on purpose
+        if code == 3:                                 # updater.RESTART_CODE: installed an update
+            print("[watchdog] restarting after an update", flush=True)
+            continue
         now = time.time()
         crashes.append(now)
         while crashes and now - crashes[0] > WINDOW:

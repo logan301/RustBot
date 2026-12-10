@@ -7,6 +7,7 @@ last_push.json
 
 # --- runtime ---
 bot.pid
+installed.json
 items.json
 __pycache__/
 *.pyc

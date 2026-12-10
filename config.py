@@ -32,6 +32,8 @@ DEFAULTS: dict[str, Any] = {
     # Discord DM when the bot loses Rust+ for after_minutes, or crashes (watchdog.py). users = Discord user ids;
     # empty = the owner of the Discord bot application
     "down_alerts": {"enabled": True, "users": [], "after_minutes": 3},
+    # update checks: every 6h the bot looks for a newer version on GitHub and asks in Discord before installing
+    "update": {"check": True, "repo": "logan301/RustBot", "branch": "main", "notified": "", "skipped": ""},
     # live status message posted with /status (edited every minute): {"channel_id", "message_id"}
     "status_message": {},
 }
