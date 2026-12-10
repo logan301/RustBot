@@ -4,6 +4,8 @@ A free, self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot 
 It sits in your team chat and an (optional) Discord channel and gives you server and team info,
 smart switch control, raid alarm pings, timers and camera snapshots.
 
+🤖 Made with [Claude](https://claude.ai) (Anthropic's AI) using [Claude Code](https://claude.com/claude-code).
+
 > Unofficial. Not affiliated with Facepunch Studios. It only uses the official Rust+ companion API
 > (the same one the Rust+ phone app uses), so it doesn't touch the game client.
 
@@ -141,6 +143,8 @@ Rust+, Discord and AI tokens.
 - Only use it on your own account.
 
 ## Credits
+
+Written with [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant.
 
 Built on the Rust+ protocol from [rustplus.js](https://github.com/liamcottle/rustplus.js) (MIT); camera
 decoder ported from [RustPlusApi](https://github.com/HandyS11/RustPlusApi) (MIT). Item names from
