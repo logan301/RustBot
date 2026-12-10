@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from bot import Bot
 
 COLOR = 0xCE422B
+MAX_ALARM_CAMERAS = 3     # keep camera use on alarm minimal (Facepunch: no extensive camera automation)
 
 
 def _alarms(bot: "Bot") -> dict[str, str]:
@@ -40,6 +41,12 @@ def alarm_embed(bot: "Bot") -> discord.Embed:
     else:
         alarm_text = ", ".join(alarms.get(a, f"(removed #{a})") for a in chosen) or "*None*"
     e.add_field(name="Alarms that ping", value=alarm_text, inline=False)
+    cams = ap.get("cameras", [])
+    e.add_field(name=f"📷 Cameras to snapshot on alarm ({len(cams)}/{MAX_ALARM_CAMERAS})",
+                value=", ".join(f"`{c}`" for c in cams) or "*None - pick up to 3 below, or add one by ID*",
+                inline=False)
+    if cams:
+        e.add_field(name="\u200b", value="-# Snapshots only work while you're offline (Rust+ rule).", inline=False)
     e.set_footer(text="Changes save instantly")
     return e
 
@@ -71,6 +78,17 @@ class AlarmPanel(discord.ui.View):
         self.alarm_select.callback = self.on_alarms
         self.add_item(self.alarm_select)
 
+        # Cameras to snapshot when an alarm goes off
+        known = list(dict.fromkeys(list((bot.server or {}).get("cameras", [])) + list(ap.get("cameras", []))))[:25]
+        picked = set(ap.get("cameras", []))
+        cam_opts = [discord.SelectOption(label=c[:100], value=c, emoji="📷", default=c in picked) for c in known]
+        self.cam_select = discord.ui.Select(
+            placeholder="Cameras to snapshot on alarm (max 3)" if known else "No cameras yet - use ➕ Add camera",
+            min_values=0, max_values=max(1, min(MAX_ALARM_CAMERAS, len(cam_opts))),
+            options=cam_opts or [discord.SelectOption(label="none", value="none")], row=2, disabled=not known)
+        self.cam_select.callback = self.on_cameras
+        self.add_item(self.cam_select)
+
         self.toggle.label = "Turn off" if ap.get("enabled", True) else "Turn on"
         self.toggle.style = discord.ButtonStyle.secondary if ap.get("enabled", True) else discord.ButtonStyle.success
 
@@ -82,12 +100,16 @@ class AlarmPanel(discord.ui.View):
         self.bot.cfg["alarm_ping"]["users"] = [str(u.id) for u in self.users.values if not u.bot]
         await self._refresh(interaction)
 
+    async def on_cameras(self, interaction: discord.Interaction) -> None:
+        self.bot.cfg["alarm_ping"]["cameras"] = [v for v in self.cam_select.values if v != "none"][:MAX_ALARM_CAMERAS]
+        await self._refresh(interaction)
+
     async def on_alarms(self, interaction: discord.Interaction) -> None:
         vals = self.alarm_select.values
         self.bot.cfg["alarm_ping"]["alarms"] = "all" if "all" in vals else list(vals)
         await self._refresh(interaction)
 
-    @discord.ui.button(label="Send test ping", style=discord.ButtonStyle.primary, emoji="🧪", row=2)
+    @discord.ui.button(label="Send test ping", style=discord.ButtonStyle.primary, emoji="🧪", row=3)
     async def test(self, interaction: discord.Interaction, _: discord.ui.Button) -> None:
         if not self.bot.cfg["alarm_ping"].get("users"):
             await interaction.response.send_message("Pick at least one member first.", ephemeral=True)
@@ -96,13 +118,13 @@ class AlarmPanel(discord.ui.View):
         await interaction.response.send_message(
             "Test ping sent." if ok else "Couldn't send - check the bot can post in the channel.", ephemeral=True)
 
-    @discord.ui.button(label="Turn off", style=discord.ButtonStyle.secondary, row=2)
+    @discord.ui.button(label="Turn off", style=discord.ButtonStyle.secondary, row=3)
     async def toggle(self, interaction: discord.Interaction, _: discord.ui.Button) -> None:
         ap = self.bot.cfg["alarm_ping"]
         ap["enabled"] = not ap.get("enabled", True)
         await self._refresh(interaction)
 
-    @discord.ui.button(label="Cooldown", style=discord.ButtonStyle.secondary, emoji="⏱️", row=2)
+    @discord.ui.button(label="Cooldown", style=discord.ButtonStyle.secondary, emoji="⏱️", row=3)
     async def cooldown(self, interaction: discord.Interaction, _: discord.ui.Button) -> None:
         # cycle 30s -> 1m -> 2m -> 5m
         steps = [30, 60, 120, 300]
@@ -110,3 +132,28 @@ class AlarmPanel(discord.ui.View):
         cur = ap.get("cooldown", 60)
         ap["cooldown"] = steps[(steps.index(cur) + 1) % len(steps)] if cur in steps else 60
         await self._refresh(interaction)
+
+    @discord.ui.button(label="Add camera", style=discord.ButtonStyle.secondary, emoji="➕", row=3)
+    async def add_camera(self, interaction: discord.Interaction, _: discord.ui.Button) -> None:
+        await interaction.response.send_modal(AddCameraModal(self.bot))
+
+
+class AddCameraModal(discord.ui.Modal, title="Add a camera"):
+    camera_id = discord.ui.TextInput(label="Camera ID (as set in game, case-sensitive)", max_length=32,
+                                     placeholder="e.g. FRONTDOOR")
+
+    def __init__(self, bot: "Bot"):
+        super().__init__()
+        self.bot = bot
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        cid = str(self.camera_id.value).strip()
+        if cid:
+            known = self.bot.server.setdefault("cameras", [])
+            if cid not in known:
+                known.append(cid)
+            chosen = self.bot.cfg["alarm_ping"].setdefault("cameras", [])
+            if cid not in chosen and len(chosen) < MAX_ALARM_CAMERAS:
+                chosen.append(cid)
+        save_config(self.bot.cfg)
+        await interaction.response.edit_message(embed=alarm_embed(self.bot), view=AlarmPanel(self.bot))

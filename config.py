@@ -19,8 +19,8 @@ DEFAULTS: dict[str, Any] = {
     "active_server": "",
     "poll_seconds": 10,
     # raid alarm Discord pings (set with /alarm in Discord): users = Discord user ids,
-    # alarms = "all" or list of entity ids that should ping
-    "alarm_ping": {"enabled": True, "users": [], "alarms": "all", "cooldown": 60},
+    # alarms = "all" or list of entity ids that should ping; cameras = up to 3 camera ids snapshotted on alarm
+    "alarm_ping": {"enabled": True, "users": [], "alarms": "all", "cooldown": 60, "cameras": []},
     # /camera style:ai - Google Gemini key from https://aistudio.google.com/apikey ; model "auto" picks one
     "gemini": {"api_key": "", "model": "auto"},
     # /camera style:ai via Cloudflare Workers AI (free 10k neurons/day ~ 80 pictures); used when filled in

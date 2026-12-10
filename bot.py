@@ -58,7 +58,8 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
                "accurate view is shown small next to it)."),
     "alarm": ("/alarm","Discord slash command. Opens a settings panel: pick which "
               "Discord members get pinged when a raid alarm goes off, which alarms ping, a cooldown, "
-              "on/off, and a test ping button."),
+              "on/off, a test ping button, and up to 3 cameras whose snapshots are posted with the ping "
+              "(cameras only work while you're offline)."),
 }
 HELP_ALIASES = {"online": "team", "switch": "sw", "storage": "sm"}
 
@@ -400,12 +401,46 @@ class Bot:
         if server:
             text += f"\n-# {server}"
         try:
-            await self.discord_channel.send(
+            msg = await self.discord_channel.send(
                 text[:2000], allowed_mentions=discord.AllowedMentions(users=True, roles=False, everyone=False))
-            return True
         except Exception as e:
             log.warning("alarm ping failed: %s", e)
             return False
+        cams = list(ap.get("cameras", []))[:3]
+        if cams:
+            asyncio.get_running_loop().create_task(self._alarm_snapshots(msg, cams))
+        return True
+
+    async def _alarm_snapshots(self, msg, cams: list[str]) -> None:
+        """One snapshot per chosen camera (max 3), posted as replies to the alarm ping."""
+        import discord
+        quiet = discord.AllowedMentions.none()
+        for cid in cams:
+            try:
+                png, info = await self.camera_snapshot(cid)
+            except RustPlusError as e:
+                reason = str(e)
+                if reason == "player_online":
+                    await msg.reply("📷 Camera snapshots skipped - Rust+ only shows cameras while you're "
+                                    "**offline**. Use `/camera` once you've left the server.",
+                                    allowed_mentions=quiet, mention_author=False)
+                    return
+                await msg.reply(f"📷 Couldn't view **{cid}**: `{reason}`", allowed_mentions=quiet,
+                                mention_author=False)
+                continue
+            except Exception as e:
+                log.exception("alarm snapshot failed")
+                await msg.reply(f"📷 Camera **{cid}** error: {e}", allowed_mentions=quiet, mention_author=False)
+                continue
+            seen = ", ".join(info["players"]) if info["players"] else "nobody"
+            embed = discord.Embed(title=f"📷 {cid}", color=0xCE422B, description=f"**Players in view:** {seen}")
+            embed.set_image(url="attachment://camera.png")
+            embed.set_footer(text=f"{info['kind']} · snapshot taken when the alarm went off")
+            try:
+                await msg.reply(embed=embed, file=discord.File(io.BytesIO(png), "camera.png"),
+                                allowed_mentions=quiet, mention_author=False)
+            except Exception as e:
+                log.warning("couldn't post alarm snapshot: %s", e)
 
     async def notify(self, key: str, text: str) -> None:
         log.info("EVENT %s", text)

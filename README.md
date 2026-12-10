@@ -11,7 +11,8 @@ smart switch control, raid alarm pings, timers and camera snapshots.
 
 - **Team chat commands** (`!pop`, `!time`, `!team`, `!afk`, `!timer 10m furnace`...)
 - **Smart devices**: toggle switches, list alarms, read storage monitors and TC upkeep
-- **Raid alarm pings** in Discord, with a `/alarm` panel to choose who gets pinged
+- **Raid alarm pings** in Discord, with a `/alarm` panel to choose who gets pinged and up to 3 cameras
+  to snapshot when the alarm goes off
 - **Team alerts**: teammate logins, logouts and deaths
 - **`/camera`**: snapshots from your CCTV cameras, PTZ cameras, drones and turrets, with player names
   and (with Rust+ premium) what each player is wearing
@@ -86,7 +87,7 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 | `servers` / `server <n>` | List / switch paired servers |
 | `timer <time> [label]` / `timers` | Countdown timers announced in chat, e.g. `!timer 1h30m raid` |
 | `map` | Server map image (Discord only) |
-| `/alarm` | Discord panel: pick who gets pinged when a raid alarm goes off |
+| `/alarm` | Discord panel: who gets pinged when a raid alarm goes off, and which cameras (max 3) to snapshot |
 | `/camera <id> [style]` | Camera snapshot (see below) |
 
 ## What Rust+ no longer allows
@@ -102,6 +103,8 @@ Set a camera's ID in game (hold **E** on it), then use `/camera <id>` in Discord
 
 - Rust+ only shows cameras while **your character is offline** (left the server).
 - Monument cameras can't be viewed.
+- Facepunch doesn't allow extensive automation of cameras through Rust+, so KoodBot only looks at cameras
+  when you ask (`/camera`) or when a raid alarm goes off (max 3 cameras, with the alarm cooldown).
 - The picture is rebuilt from Rust+'s low-resolution depth data — it's not a real screenshot.
   With **Rust+ premium** the bot also gets the objects in view, so walls/foundations are drawn with
   their real building grade, and each player's pose and clothing is listed.
