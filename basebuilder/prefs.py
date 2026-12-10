@@ -25,6 +25,11 @@ def parse(text: str) -> dict:
     prefs: dict = {"text": text, "group": None, "budget": None, "max_stone": None, "want": [], "avoid": [],
                    "offline_a_lot": False}
     # group size: words or numbers ("4 man", "group of 5", "me and 2 friends")
+    words = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "a": "1", "my": "1"}
+    t = re.sub(r"\b(me and|with|group of|\b)\s*(one|two|three|four|five|six)\b",
+               lambda m: f"{m.group(1)} {words[m.group(2)]}", t)
+    t = re.sub(r"\bme and (a|my) (friend|mate|buddy|homie|brother|bro|gf|girlfriend|boyfriend|wife|husband)\b",
+               "me and 1 friend", t)
     m = re.search(r"(\d+)\s*(man|men|people|players|of us)|group of (\d+)|me and (\d+)", t)
     if m:
         n = int(next(g for g in m.groups() if g and g.isdigit()))

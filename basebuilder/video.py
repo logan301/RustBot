@@ -30,7 +30,7 @@ from .model import check
 HERE = os.path.dirname(os.path.abspath(__file__))
 DRAFTS = os.path.join(HERE, "drafts")
 API = "https://generativelanguage.googleapis.com/v1beta"
-MAX_RECHECKS = 4
+MAX_RECHECKS = 2          # close re-checks per video (each one costs a request from the daily free limit)
 
 
 class VideoError(Exception):
@@ -91,9 +91,11 @@ def pick_models(key: str, lite: bool = False) -> list[str]:
     return sorted(good, key=lambda n: (ver(n), "latest" not in n, -len(n)), reverse=True)
 
 
-def _ask(key: str, model: str, parts: list, temperature: float = 0.2) -> dict:
+def _ask(key: str, model: str, parts: list, temperature: float = 0.2, low: bool = False) -> dict:
     body = {"contents": [{"parts": parts}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": temperature}}
+    if low:
+        body["generationConfig"]["mediaResolution"] = "MEDIA_RESOLUTION_LOW"
     r = _call(f"models/{model}:generateContent", key, body)
     try:
         text = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
@@ -112,7 +114,15 @@ def _ask(key: str, model: str, parts: list, temperature: float = 0.2) -> dict:
 RULES = """Rust building facts: square foundations are 3x3 m, walls are 3 m tall and sit on the edges of
 foundations/floors, triangles attach to a square's side. A TC (tool cupboard) is inside. Count carefully:
 how many foundations wide and deep, which edges have doorways/doors, where the TC and loot are, how many
-floors. Bases are usually symmetrical. If the video shows the base being built step by step, follow it."""
+floors. Bases are usually symmetrical. If the video shows the base being built step by step, follow it.
+Common mistakes to avoid:
+- Every base has a way in: there must be a doorway (with a door) on an outside edge, usually with an
+  airlock (two doors in a row) before the core.
+- Honeycomb is a full ring: when triangles or squares wrap the core, include the corner pieces too so the
+  outside wall has no gaps.
+- List EVERY foundation/floor cell for each level, and walls between rooms as edges.
+- Put the bunker/peeks/shield walls/external TCs you see in the summary (they can't be drawn yet).
+For big bases, focus on the main building."""
 
 PASS1 = """You are reading a Rust (the survival game) base-building video. Work out the base's exact layout
 and fill in this JSON (comments explain the fields; output plain JSON without comments):
@@ -160,20 +170,27 @@ def _problems(base) -> list[str]:
     return out
 
 
-def read_video(url: str, creator: str = "", log=print) -> dict:
-    if not re.search(r"(youtube\.com/(watch|shorts)|youtu\.be/)", url):
-        raise VideoError("That doesn't look like a YouTube link")
-    key = _key()
-    video = {"fileData": {"fileUri": url, "mimeType": "video/*"}}
+EXTRA_TAGS = {"bunker": "bunker", "open core": "open-core", "open-core": "open-core", "shield wall": "shield-wall",
+              "external tc": "external-tc", "peek": "peeks", "wide gap": "wide-gap", "china wall": "external-walls",
+              "floorstack": "floorstack", "floor stack": "floorstack", "tower": "tower"}
+
+
+def _tag_from_summary(base, layout: dict) -> None:
+    summary = (layout.get("summary", "") + " " + layout.get("name", "")).lower()
+    base.tags = sorted(set(base.tags) | {tag for word, tag in EXTRA_TAGS.items() if word in summary})
+
+
+def _asker(key: str, log=print):
+    """A function that asks Gemini, moving past busy / used-up models."""
     models = pick_models(key)[:5]
     models += [m for m in pick_models(key, lite=True) if m not in models][:3]   # last resort
 
-    def ask(parts: list) -> dict:
+    def ask(parts: list, low: bool = False) -> dict:
         """Ask the first model that isn't overloaded (busy models move to the back of the line)."""
         last = None
         for m in list(models):
             try:
-                out = _ask(key, m, parts)
+                out = _ask(key, m, parts, low=low)
                 ask.model = m
                 return out
             except VideoError as e:
@@ -185,6 +202,26 @@ def read_video(url: str, creator: str = "", log=print) -> dict:
                 log(f"  {m} is busy, trying another model")
         raise last or VideoError("no Gemini model worked")
     ask.model = ""
+    return ask
+
+
+def apply_answers(layout: dict, answers: list[dict], creator: str = "", url: str = "", log=print) -> dict:
+    """Apply the player's answers to the open questions (one text-only request) and rebuild the base."""
+    ask = _asker(_key(), log)
+    layout = ask([{"text": FIX.format(layout=json.dumps(layout), answers=json.dumps(answers))}])
+    base, notes = to_base(layout, author=creator, source=url)
+    _tag_from_summary(base, layout)
+    base.tags = sorted(set(base.tags) | {"imported", "unverified"})
+    return {"base": base, "layout": layout, "questions": layout.get("uncertain", []), "answers": answers,
+            "notes": notes, "problems": _problems(base), "model": ask.model}
+
+
+def read_video(url: str, creator: str = "", log=print) -> dict:
+    if not re.search(r"(youtube\.com/(watch|shorts)|youtu\.be/)", url):
+        raise VideoError("That doesn't look like a YouTube link")
+    key = _key()
+    video = {"fileData": {"fileUri": url, "mimeType": "video/*"}}
+    ask = _asker(key, log)
 
     vid = re.search(r"(?:v=|youtu\.be/|shorts/)([\w-]{6,})", url)
     cache = os.path.join(DRAFTS, "_cache", (vid.group(1) if vid else "video") + ".pass1.json")
@@ -194,7 +231,13 @@ def read_video(url: str, creator: str = "", log=print) -> dict:
             layout = json.load(f)
     else:
         log("Pass 1: watching the whole video...")
-        layout = ask([video, {"text": PASS1.format(schema=SCHEMA, rules=RULES)}])
+        try:
+            layout = ask([video, {"text": PASS1.format(schema=SCHEMA, rules=RULES)}])
+        except VideoError as e:
+            if "token" not in str(e).lower() and "too large" not in str(e).lower():
+                raise
+            log("  video too long for full detail, re-watching at lower resolution")
+            layout = ask([video, {"text": PASS1.format(schema=SCHEMA, rules=RULES)}], low=True)
         os.makedirs(os.path.dirname(cache), exist_ok=True)
         with open(cache, "w", encoding="utf-8") as f:
             json.dump(layout, f)
@@ -222,6 +265,7 @@ def read_video(url: str, creator: str = "", log=print) -> dict:
         layout = ask([{"text": FIX.format(layout=json.dumps(layout), answers=json.dumps(answers))}])
 
     base, notes = to_base(layout, author=creator, source=url)
+    _tag_from_summary(base, layout)
     problems = _problems(base)
     if problems:
         log(f"Pass 4: fixing {len(problems)} rule problem(s)...")

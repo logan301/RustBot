@@ -260,6 +260,7 @@ canvas.addEventListener('pointerup', e => {
 const q = new URLSearchParams(location.search);
 if (q.has('step')) { $('bm').onclick(); stepIdx = Math.min(+q.get('step'), steps.length - 1); }
 if (q.has('floor')) floorLimit = +q.get('floor');
+if (q.has('clean')) { $('panel').style.display = 'none'; $('toggle').style.display = 'none'; }
 if (q.get('view') === 'top') camera.position.set(ctr.x + .01, ctr.y + size * 1.3, ctr.z);
 refresh();
 

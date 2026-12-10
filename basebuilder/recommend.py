@@ -112,8 +112,10 @@ def make_variant(base: Base, variant: str) -> tuple[Base, list[str]]:
 
 
 # ====================================================================== scoring
-def score(info: dict, cost: dict, prefs: dict) -> tuple[float, list[str]]:
+def score(info: dict, cost: dict, prefs: dict, tags: list[str] = ()) -> tuple[float, list[str]]:
     s, why = 0.0, []
+    if "unverified" in tags:
+        s -= 1.5                      # read from a video and not checked by a person yet
     if prefs["group"]:
         diff = abs(GROUP_ORDER.index(info["group"]) - GROUP_ORDER.index(prefs["group"]))
         s -= 2 * diff
@@ -145,7 +147,7 @@ def recommend(text: str, save: bool = True) -> dict:
     ranked = []
     for b in load_db():
         info, c = analyze(b), costs(b)
-        sc, why = score(info, c, prefs)
+        sc, why = score(info, c, prefs, b.tags)
         ranked.append((sc, b, why))
     ranked.sort(key=lambda r: -r[0])
     if prefs["budget"] == "tanky":
@@ -177,6 +179,9 @@ def recommend(text: str, save: bool = True) -> dict:
         if info["raid_rockets"] is not None and info["raid_rockets"] <= 4:
             tips.append("The TC room touches an outside wall - raiders only need to break one wall. "
                         "Honeycomb around it makes it much harder.")
+        if "unverified" in src.tags:
+            tips.append(f"Read from a video by {src.author or 'a creator'} and not checked yet - compare with "
+                        f"the video before building: {src.source}")
         if missing:
             tips.append("Can't add yet: " + ", ".join(m.replace("_", " ") for m in missing))
         if prefs["max_stone"] and c["total"].get("stones", 0) > prefs["max_stone"]:

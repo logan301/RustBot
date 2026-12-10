@@ -60,6 +60,11 @@ COMMAND_HELP: dict[str, tuple[str, str]] = {
               "Discord members get pinged when a raid alarm goes off, which alarms ping, a cooldown, "
               "on/off, a test ping button, and up to 3 cameras whose snapshots are posted with the ping "
               "(cameras only work while you're offline)."),
+    "base": ("/base find|import|list|view|verify", "Discord slash commands for the base builder. `/base find` "
+             "takes what you want (e.g. 'duo, cheap, shooting floor') and gives 3 base designs with a picture, "
+             "cost, upkeep, doors to the TC and raid cost, plus a 3D viewer file and build steps. `/base import` "
+             "reads a YouTube base video with Gemini (asks you about anything unclear) and adds it to the "
+             "database. `/base list`, `/base view` and `/base verify` manage the database."),
     "status": ("/status [remove]", "Discord slash command. Posts and pins a live status message (players, "
                "day/night, wipe, who's online and where, recent events) that updates itself every minute, with "
                "buttons for Switches, Cameras, Alarms, Timers, Team and Settings (menus only you can see). "
@@ -1057,6 +1062,12 @@ class Bot:
             except Exception as e:
                 note = f"Posted, but pinning failed: {e}"
             await interaction.followup.send(f"{note} It updates every minute.", ephemeral=True)
+
+        try:
+            from base_commands import register as register_base
+            register_base(self, tree)               # /base find|import|list|view|verify
+        except Exception:
+            log.exception("base builder commands not loaded")
 
         @client.event
         async def on_ready():
