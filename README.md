@@ -1,4 +1,4 @@
-# KoodBot — a Rust+ bot
+# RustBot — a Rust+ bot
 
 A free, self-hosted [Rust+](https://rust.facepunch.com/companion) companion bot written in Python.
 It sits in your team chat and an (optional) Discord channel and gives you server and team info,
@@ -98,7 +98,7 @@ Type them in team chat with the prefix (`!` by default) or in the Discord channe
 
 Facepunch's Power Trip update (6 Aug 2026) stopped sending **vending machines and world events** (Cargo Ship,
 Patrol Helicopter, Chinook/oil rig, Travelling Vendor) to every Rust+ app and bot; locked crates and explosions
-were already removed in 2023. So KoodBot has no shop search or event alerts — no Rust+ bot can offer them
+were already removed in 2023. So RustBot has no shop search or event alerts — no Rust+ bot can offer them
 without reading the game client, which can get you banned.
 
 ## Cameras
@@ -107,7 +107,7 @@ Set a camera's ID in game (hold **E** on it), then use `/camera <id>` in Discord
 
 - Rust+ only shows cameras while **your character is offline** (left the server).
 - Monument cameras can't be viewed.
-- Facepunch doesn't allow extensive automation of cameras through Rust+, so KoodBot only looks at cameras
+- Facepunch doesn't allow extensive automation of cameras through Rust+, so RustBot only looks at cameras
   when you ask (`/camera`) or when a raid alarm goes off (max 3 cameras, with the alarm cooldown).
 - The picture is rebuilt from Rust+'s low-resolution depth data — it's not a real screenshot.
   With **Rust+ premium** the bot also gets the objects in view, so walls/foundations are drawn with

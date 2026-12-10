@@ -1050,7 +1050,7 @@ class Bot:
             self.cfg["status_message"] = {"channel_id": str(msg.channel.id), "message_id": str(msg.id)}
             save_config(self.cfg)
             try:
-                await msg.pin(reason="KoodBot live status")
+                await msg.pin(reason="RustBot live status")
                 note = "Posted and pinned."
             except discord.Forbidden:
                 note = "Posted, but I couldn't pin it - give the bot **Manage Messages** (or pin it yourself)."

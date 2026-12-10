@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
-title KoodBot - install
-echo === KoodBot installer ===
+title RustBot - install
+echo === RustBot installer ===
 where py >nul 2>nul && (set "PY=py -3") || (set "PY=python")
 %PY% -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" 2>nul
 if errorlevel 1 (
