@@ -25,3 +25,4 @@ Start Rust Bot.exe
 
 # paused base builder (kept only on the local basebuilder branch)
 basebuilder/
+watchdog.pid

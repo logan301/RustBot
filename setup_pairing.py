@@ -49,7 +49,11 @@ def find_browser() -> str | None:
     for c in candidates:
         if os.path.exists(c):
             return c
-    return shutil.which("chrome") or shutil.which("msedge")
+    for name in ("chrome", "msedge", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+                 "microsoft-edge", "microsoft-edge-stable"):
+        if shutil.which(name):
+            return shutil.which(name)
+    return None
 
 
 def _extract_token(payload: str) -> str | None:

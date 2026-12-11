@@ -64,6 +64,19 @@ Prefer watching? Here's the [3-minute video guide](https://youtu.be/8-s49CkWsYg)
 
 Optional: run `launcher\build_launcher.ps1` to build a double-clickable **Start Rust Bot.exe**.
 
+## Linux
+
+```bash
+git clone https://github.com/logan301/RustBot.git && cd RustBot   # or download the ZIP
+chmod +x rustbot.sh
+./rustbot.sh install     # Python packages, Steam login, optional Discord setup
+./rustbot.sh start       # runs in the background and restarts itself after a crash
+```
+
+`./rustbot.sh stop | restart | status | log | login | discord` do what they say (`login` every ~14 days).
+Needs Python 3.11+ with venv (`sudo apt install python3 python3-venv`). The Steam login opens Chrome or Chromium,
+so on a server with no screen, log in on a desktop PC and copy `config.json` over.
+
 ## Discord (optional)
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**.

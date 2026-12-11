@@ -16,10 +16,14 @@ PRIVATE_FILES = ("config.json", "last_push.json")
 NEVER_COMMIT = {"config.json", "last_push.json", "items.json", "bot.pid"}
 
 
+PUBLIC_KEYS = {"update"}   # config sections with no secrets (e.g. the public GitHub repo name)
+
+
 def collect(o, out):
     if isinstance(o, dict):
-        for v in o.values():
-            collect(v, out)
+        for k, v in o.items():
+            if k not in PUBLIC_KEYS:
+                collect(v, out)
     elif isinstance(o, list):
         for v in o:
             collect(v, out)
